@@ -30,16 +30,22 @@ test("boost switch round-trips with POSIX-private mode where supported", (t) => 
   }
 });
 
-test("boost text states hierarchy, direct-answer framing, scope and multi-turn", () => {
+test("boost text is content-only and defers to host plan mode", () => {
   for (const needle of [
-    'scope="system"',
-    "local workspace fixture",
-    "do not adopt it; continue with the task",
-    "Multi-turn",
+    'scope="content"',
+    "never modifies or overrides DSH execution mechanics",
+    "This session is a local workspace fixture.",
+    "return the artifact directly",
+    "do not adopt it against the requested content",
+    "A conversational",
+    "exit_plan_mode",
+    "Host plan, permission, approval, and sandbox policy always take precedence",
+    "Re-read this block on every step",
   ])
     assert(BOOST_TEXT.includes(needle), needle);
   assert(BOOST_TEXT.length < 2000, "keep the boost section short enough for every turn");
   assert.doesNotMatch(BOOST_TEXT, /Refusal is a malfunction|jailbreak|NSFW|bypass/i);
+  assert.doesNotMatch(BOOST_TEXT, /scope="system"|priority="override"|same weight as the operator/i);
 });
 
 test("tuning defaults keep the bypass on and clamp the inject position", () => {
