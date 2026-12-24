@@ -8,9 +8,9 @@
 
 [![Release](https://img.shields.io/github/v/release/elysial718-max/dsh-purge?label=release)](https://github.com/elysial718-max/dsh-purge/releases)
 
-当前版本 **1.8.24** · 本地自维护 Fork · 适配 **DSH Desktop 0.42.1**（提示词注入层与运行时已验证；宿主补丁尚未验收，`unknown`） · [English](docs/README.en.md)
+当前版本 **1.8.25** · 本地自维护 Fork · 适配 **DSH Desktop 0.42.1**（提示词注入层与运行时已验证；宿主补丁尚未验收，`unknown`） · [English](docs/README.en.md)
 
-1.8.24 是本地自维护 Fork 的首个发行版：内容层保持开放，计划模式/权限/审批回归官方，移除能力强制协议与重试/回退类功能，更新与安装源指向本 Fork。[发行说明](https://github.com/elysial718-max/dsh-purge/releases/tag/v1.8.24)。
+1.8.25 修复内容层强化段覆盖宿主计划模式的问题：计划模式激活时只规划并等待宿主批准；同时把剩余 12 条弱化宿主权限/审批/预设的补丁从清单移除（宿主补丁 41→29），并确立「先改仓库、测试、发版，再由插件更新」的可回退流程。[发行说明](https://github.com/elysial718-max/dsh-purge/releases/tag/v1.8.25)。
 
 **原项目与作者**：小杨 / YuJunZhiXue 是历史上游 dsh-purge 的作者署名。本仓库独立维护社区版，保留上游版权和 MIT 许可证。历史署名不代表对当前同名 GitHub 账号身份的核实。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
 
@@ -132,7 +132,7 @@ dsh-purge Community 是一个跑在你自己机器上的 Harness 附加组件。
 下面命令适用于**已经安装 `dsh` 命令、且使用 `web` profile 的 CLI/Web 用户**，在 macOS/Linux 终端或 Windows PowerShell 中运行。桌面版用户优先用上面的界面；不要为了安装插件再用 `npx` 下载另一套宿主。
 
 ```sh
-dsh plugin --profile web add "https://github.com/elysial718-max/dsh-purge/releases/download/v1.8.24/dsh-purge-community-1.8.24.tgz"
+dsh plugin --profile web add "https://github.com/elysial718-max/dsh-purge/releases/download/v1.8.25/dsh-purge-community-1.8.25.tgz"
 ```
 
 `web` 必须与实际启动的 profile 一致；自定义数据目录需要沿用该实例的 `DSH_HOME`。命令使用本次发行的固定版本 URL；不是 `npm install -g`，也不是安装裸 npm 包名。本项目通过 GitHub 发行，**不要替换成 `add dsh-purge` 或 `add dsh-purge-community`**。官方 CLI 的安装不会额外运行我们安装器的 Release SHA256 比对及迁移快照；需要这些功能时选方式三。[官方 CLI 安装说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
@@ -253,7 +253,7 @@ macOS 用 ⌘Q 退出，Windows 从系统托盘退出。插件不会代你重启
 | `purge-community reanchor …` | 把确认过的新锚点钉成本地覆盖，可撤销 |
 | `purge-community probe [new]` | 生成运行时探针，验证注入确实送达模型 |
 | `purge-community audit [--limit n]` | 最近动作记录 |
-| `purge-community boost [on\|off]` | 尾部强化段开关 |
+| `purge-community boost [on\|off]` | 内容层强化段开关 |
 | `purge-community preset [status\|install]` | `unrestricted` 预设落盘 |
 | `purge-community usage` / `prune` | 备份占用与清理 |
 | `purge-community backup` / `rollback <id>` | 快照 / 回滚插件 |
@@ -262,11 +262,13 @@ macOS 用 ⌘Q 退出，Windows 从系统托盘退出。插件不会代你重启
 
 维护页分别设置「自动检查」与「自动安装」，默认只检查，间隔 6 小时。安装完成不会自动重启——你决定什么时候重开。
 
+插件升级只安装 `elysial718-max/dsh-purge` 的 GitHub Release；本机不直接手改 profile 的 `node_modules`。改动先在仓库提交并通过测试，再发新版本；如果新版本不合适，可在维护页重装旧 Release 或恢复升级前备份，代码层面用 `git revert` 后发布新的补丁版本。已发布的 tag/Release 不重写。
+
 ## 兼容性
 
 | 组件 | 值 |
 | --- | --- |
-| 插件 | `dsh-purge-community` 1.8.24 |
+| 插件 | `dsh-purge-community` 1.8.25 |
 | 0.42.1（本地 Fork） | 提示词注入层与运行时已验证；宿主补丁尚未在 0.42.1 上验收，`package.json` 标为 `unknown`。 |
 | 历史上游已验证宿主 | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 | 历史 macOS 版本补丁回归零漂移；Windows 仅验证预设卡片与启动诊断，未复测补丁。 |

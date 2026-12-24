@@ -1,6 +1,6 @@
 # 维护、迁移与恢复
 
-当前版本 **1.8.24**。包名 `dsh-purge-community`，来源仅本 Fork（elysial718-max/dsh-purge）的正式 GitHub Releases；保留内部 Cordis ID `dsh-purge`、HTTP `/dsh-purge/*` 及用户数据目录。主安装步骤与镜像故障决策树统一见 [安装指南](INSTALLATION.md)；[AGENTS.md](../AGENTS.md) 是 Agent 操作说明。
+当前版本 **1.8.25**。包名 `dsh-purge-community`，来源仅本 Fork（elysial718-max/dsh-purge）的正式 GitHub Releases；保留内部 Cordis ID `dsh-purge`、HTTP `/dsh-purge/*` 及用户数据目录。主安装步骤与镜像故障决策树统一见 [安装指南](INSTALLATION.md)；[AGENTS.md](../AGENTS.md) 是 Agent 操作说明。
 
 ## 发行版本号
 
@@ -47,6 +47,13 @@ profile 不存在/有多个且未明确选择时停止。Web/Headless 只用当�
 ## 发布约束
 
 同步 package.json、release-notes、README.md、README.zh-CN.md、英文指南、AGENTS.md、维护与安装文档的当前版本。`npm run check:docs` 检查中文副本一致及关键安装边界。CI 运行功能/打包回归和三个操作系统的安装器测试，Windows 入口同时跑 PowerShell 5.1/7；通过后 tag 发布 tgz、稳定别名、SHA256。市场索引跟随正式 release。真实宿主验收与模拟测试分别报告，不把未知平台写成已验证。
+
+## 仓库优先与回退
+
+- 插件改动先在 Fork 仓库完成并跑测试，提交、推送、打 tag 并发布 GitHub Release 后，才通过面板或 `/dsh-purge/update` 从 Release 更新本机。不要直接改 profile 的 `node_modules` 或手改安装包。
+- 已发布的 tag 与 Release 资产不重写。安装回滚优先用插件更新器重装旧 Release，或恢复升级前快照（`purge-community rollback <id>` / 维护页）；快照中的用户文件按需人工选择，不整份覆盖 profile。
+- 代码回滚用 `git revert` 撤回有问题的提交，重新测试后发布新的补丁版本，不移动或删除旧 tag。
+- 本规则不改变「安装 / 应用 / 重启相互独立」的边界：更新插件后仍需用户自行完整退出并重开 DSH，不自动应用宿主补丁。
 
 ## Windows 换包状态与离线恢复（issue #10）
 

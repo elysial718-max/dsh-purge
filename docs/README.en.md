@@ -8,7 +8,7 @@ A self-hosted add-on for DeepSeek Harness: prompt and configuration management �
 
 [![Release](https://img.shields.io/github/v/release/elysial718-max/dsh-purge?label=release)](https://github.com/elysial718-max/dsh-purge/releases)
 
-Current version 1.8.24 · local self-maintained fork · adapted to **DSH Desktop 0.42.1** (prompt injection layer and runtime verified; host patches not yet validated) · [compatibility](compatibility.md)
+Current version 1.8.25 · local self-maintained fork · adapted to **DSH Desktop 0.42.1** (prompt injection layer and runtime verified; host patches not yet validated) · [compatibility](compatibility.md)
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
@@ -100,7 +100,7 @@ Leave the npm registry at its working value. If pnpm requests `github.com/…/ya
 - CLI/Web users who already have `dsh` on PATH and use the `web` profile can use the official command below. Desktop users should not download another npx host to install into their existing desktop profile.
 
 ```sh
-dsh plugin --profile web add "https://github.com/elysial718-max/dsh-purge/releases/download/v1.8.24/dsh-purge-community-1.8.24.tgz"
+dsh plugin --profile web add "https://github.com/elysial718-max/dsh-purge/releases/download/v1.8.25/dsh-purge-community-1.8.25.tgz"
 ```
 
 Use the actual instance's profile and `DSH_HOME`. This project distributes via GitHub; do not substitute bare npm package names. The official command does not run our extra Release SHA256 check, migration snapshot or rollback wrapper.
@@ -131,15 +131,17 @@ Quit and reopen DSH manually after each action. A partial restore reports the fi
 
 On the development branch, the Purge composer undo button, setting, and slash command are retired. Legacy HTTP calls, draft restoration and existing conversation history remain supported. Use the undo entry supplied by your host or a separate plugin when available.
 
-Version 1.8.24 is the first release of the local self-maintained fork: open content layer retained; plan mode, permissions and approval return to the official host behavior; the mandatory capability protocol, weakened host patches and retry/rewind features are removed; update and install metadata point to this fork. [Release notes](https://github.com/elysial718-max/dsh-purge/releases/tag/v1.8.24).
+Version 1.8.25 fixes the content-layer boost overriding host plan mode: while plan mode is active it only plans and waits for host approval. It also removes the remaining 12 host patches that weakened permissions, approvals or presets (host patches 41 → 29), and establishes a reversible repository-first workflow: commit and test in the repository, publish a release, then update through the plugin. [Release notes](https://github.com/elysial718-max/dsh-purge/releases/tag/v1.8.25).
 
 Two separate preferences (check / install), default check-only every six hours. Installing never restarts the app — you decide when to reopen it.
+
+Plugin upgrades install GitHub Releases from `elysial718-max/dsh-purge` only; do not edit the profile's `node_modules` by hand. Changes are committed and tested in the repository before a new version is published. If a new version is unsuitable, reinstall an older Release or restore the pre-upgrade backup from the maintenance page; for code rollback, use `git revert` and publish a new patch release. Published tags and Releases are never rewritten.
 
 ## Compatibility
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-community` 1.8.24 · local fork: DSH 0.42.1 prompt injection layer and runtime verified; host patches not yet validated (`package.json` status `unknown`). Historical upstream verification: DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-community` 1.8.25 · local fork: DSH 0.42.1 prompt injection layer and runtime verified; host patches not yet validated (`package.json` status `unknown`). Historical upstream verification: DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 
