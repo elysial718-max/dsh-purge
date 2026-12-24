@@ -1,6 +1,6 @@
 # 维护、迁移与恢复
 
-当前版本 **1.8.22**。包名 `dsh-purge-community`，来源仅本仓库正式 GitHub Releases；保留内部 Cordis ID `dsh-purge`、HTTP `/dsh-purge/*` 及用户数据目录。主安装步骤与镜像故障决策树统一见 [安装指南](INSTALLATION.md)；[AGENTS.md](../AGENTS.md) 是 Agent 操作说明。
+当前版本 **1.8.24**。包名 `dsh-purge-community`，来源仅本 Fork（elysial718-max/dsh-purge）的正式 GitHub Releases；保留内部 Cordis ID `dsh-purge`、HTTP `/dsh-purge/*` 及用户数据目录。主安装步骤与镜像故障决策树统一见 [安装指南](INSTALLATION.md)；[AGENTS.md](../AGENTS.md) 是 Agent 操作说明。
 
 ## 发行版本号
 
@@ -70,7 +70,7 @@ profile 不存在/有多个且未明确选择时停止。Web/Headless 只用当�
 
 ## 命令重名、接口 404 与自检黄色项（1.6.26）
 
-#12 的作者已更正最初推测：实测中断点是 `/rewind` 重名，不是 inactive context。新版保留命令原持有者，并通过备用命令继续提供 Purge 功能。无需卸载其他插件或添加进程级轮询。
+历史记录：#12 曾定位 `/rewind` 重名冲突；当前分支已移除回退功能，仅保留宿主或其他插件实际注册的命令。
 
 #15 将文件原值与有效值混淆。新版把 `inferred`、`unknown` 与 `broken` 分开；面板问号展示证据和范围。CLI 不执行配置表达式、不通过扫描别的安装猜测当前实例。参见 AGENTS §16；不要自动修改用户权限。
 ## 预设迁移与回滚（1.6.26）
