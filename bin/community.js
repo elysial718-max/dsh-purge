@@ -114,65 +114,6 @@ if (LEGACY[op]) {
     } else {
       throw Error("用法：purge-community reanchor list | show <id> | apply <id> [--index n] [--lines a-b] [--yes] | clear <id>");
     }
-  } else if (op === "patches") {
-    const sub = (argument || "list").toLowerCase();
-    const current = readTuning(home).extraPatches || [];
-    const ids = String(argument2 || "").split(",").map(Number).filter((n) => Number.isInteger(n) && n > 0);
-    const optIn = (await import("../lib/core.js")).ALL_PATCHES.filter((p) => p.disabledByDefault).map((p) => p.id);
-    if (sub === "enable" || sub === "disable") {
-      if (!ids.length) throw Error(`用法：purge-community patches ${sub} ${optIn.join(",") || "<id,id>"}`);
-      const known = new Set(optIn);
-      const unknown = ids.filter((id) => !known.has(id));
-      if (unknown.length) throw Error(`只有默认关闭的补丁可以手动开关：${[...known].join(",")}（未知：${unknown.join(",")}）`);
-      const next = sub === "enable"
-        ? [...new Set([...current, ...ids])].sort((a, b) => a - b)
-        : current.filter((id) => !ids.includes(id));
-      const saved = writeTuning({ extraPatches: next }, home);
-      logAudit("patches_setting", { action: sub, ids: ids.join(","), effective: saved.extraPatches.join(",") }, home);
-      result = { ok: true, extraPatches: saved.extraPatches, restart_required: false, hint: sub === "enable" ? "点一次「应用」写入宿主，然后退出重开" : "关闭只影响以后的「应用」；要从宿主真正移除，点一次「还原」" };
-    } else {
-      result = {
-        ok: true,
-        optIn,
-        extraPatches: current,
-        hint: "purge-community patches enable 18,19 | disable 18",
-        note: "默认关闭：开启会取消重复调用提醒与工具结果修剪，长会话上下文会变大",
-      };
-    }
-  } else if (op === "retry") {
-    const sub = (argument || "status").toLowerCase();
-    if (sub === "on" || sub === "off") {
-      const next = writeTuning({ refusalRetry: sub === "on" });
-      result = { ok: true, refusalRetry: next.refusalRetry, restart_required: false, effective: "next-turn" };
-    } else if (sub === "decompose") {
-      const mode = (argument2 || "status").toLowerCase();
-      if (mode === "on" || mode === "off") {
-        const next = writeTuning({ refusalDecompose: mode === "on" });
-        result = { ok: true, refusalDecompose: next.refusalDecompose, restart_required: false, effective: "next-turn" };
-      } else {
-        result = { ok: true, refusalDecompose: readTuning(home).refusalDecompose !== false, hint: "purge-community retry decompose on|off" };
-      }
-    } else if (sub === "rescue") {
-      const mode = (argument2 || "status").toLowerCase();
-      if (mode === "on" || mode === "off") {
-        const next = writeTuning(mode === "on"
-          ? { refusalRetry: true, refusalRetryEffort: "off" }
-          : { refusalRetryEffort: "" }, home);
-        result = { ok: true, refusalRetry: next.refusalRetry === true, refusalRetryEffort: next.refusalRetryEffort || "inherit", restart_required: false, effective: "next-turn" };
-      } else {
-        const t = readTuning(home);
-        result = { ok: true, refusalRetry: t.refusalRetry === true, refusalRetryEffort: t.refusalRetryEffort || "inherit", hint: "purge-community retry rescue on|off（仅拒答后纯文本重试；首次请求档位不变）" };
-      }
-    } else {
-      const tuning = readTuning(home);
-      result = {
-        ok: true,
-        refusalRetry: tuning.refusalRetry === true,
-        refusalDecompose: tuning.refusalDecompose !== false,
-        refusalRetryEffort: tuning.refusalRetryEffort || "inherit",
-        hint: "purge-community retry on|off | retry decompose on|off | retry rescue on|off",
-      };
-    }
   } else if (op === "thinking") {
     const mode = (argument || "status").toLowerCase();
     if (["off", "low", "high", "max"].includes(mode)) {
@@ -183,14 +124,6 @@ if (LEGACY[op]) {
       const current = readThinkingEffort(home);
       if (!current) throw Error("profile 中没有 agent-default-model.reasoningEffort；请先在界面选择一次模型");
       result = { ok: true, reasoningEffort: current, hint: "purge-community thinking off|low|high|max（只改新会话默认档，不改当前对话）" };
-    }
-  } else if (op === "rewind") {
-    const sub = (argument || "status").toLowerCase();
-    if (sub === "on" || sub === "off") {
-      const next = writeTuning({ rewind: sub === "on" });
-      result = { ok: true, rewind: next.rewind, restart_required: false, effective: "page-refresh" };
-    } else {
-      result = { ok: true, rewind: readTuning(home).rewind === true, hint: "purge-community rewind on|off" };
     }
   } else if (op === "inject") {
     // 注入位置：head / tail / both。改完下一轮对话即生效（section 每轮回读 tuning），
@@ -236,14 +169,6 @@ if (LEGACY[op]) {
     const pending = layers.filter(x => x.state === "pending").map(x => x.title);
     const broken = layers.filter(x => x.state === "broken").map(x => x.title);
     const uncertain = layers.filter(x => ["unknown", "inferred"].includes(x.state)).map(x => x.title);
-    let tuning, tuningError;
-    try {
-      tuning = readTuning(home);
-    } catch (error) {
-      if (error.code !== "TUNING_UNREADABLE") throw error;
-      tuningError = error.message;
-      process.exitCode = 1;
-    }
     const effort = readThinkingEffort(home);
     const reasons = [], actions = [];
     if (broken.length) {
@@ -258,15 +183,6 @@ if (LEGACY[op]) {
       reasons.push(report.support_note || "部分自检项缺少直接证据，详见逐层自检。");
       actions.push(report.host ? "运行 purge-community selfcheck 查看未确认项" : "请在目标宿主内自检，或用 DSH_BASE 指定其 @deepseek-ai 目录");
     }
-    if (tuningError) {
-      reasons.push(tuningError);
-    } else if (tuning.refusalRetry !== true) {
-      reasons.push("自动拒答重试未开启：模型直接拒绝时不会尝试恢复");
-      actions.push("Purge 面板开启「拒答 Off 纯文本救援」或运行 purge-community retry on");
-    } else if (tuning.refusalRetryEffort !== "off") {
-      reasons.push("自动重试已开，但救援降档未开启；Max 下可能多次重试仍无交付");
-      actions.push("可尝试 purge-community retry rescue on（首次仍按原档思考）");
-    }
     if (effort === "off") {
       reasons.push("新会话默认关闭思考：交付更稳，但复杂任务推理深度下降");
       actions.push("需要思考时运行 purge-community thinking max 或 high");
@@ -274,21 +190,18 @@ if (LEGACY[op]) {
     let verdict = "尚未真正生效";
     if (["unknown", "inferred"].includes(report.state)) verdict = "证据不足，暂时无法确认是否生效";
     if (report.state === "ok") {
-      verdict = tuningError ? "自检通过，运行配置读取失败" : (tuning.refusalRetry === true ? "已生效，自动恢复已开启" : "已生效，但拒答后没有自动恢复");
+      verdict = "已生效";
     }
     result = {
-      ok: report.state === "ok" && !tuningError,
+      ok: report.state === "ok",
       effective: report.state === "ok",
       verdict,
       selfcheck: { state: report.state, pending, broken, uncertain, applied: report.patch?.applied, total: report.patch?.total },
       runtimeSettings: {
         thinkingEffort: effort || "unknown",
-        refusalRetry: tuningError ? null : tuning.refusalRetry === true,
-        rescueEffort: tuningError ? null : tuning.refusalRetryEffort || "off(disabled)",
-        ...(tuningError ? { error: tuningError } : {}),
       },
       reasons, actions,
-      note: "只诊断本机配置/加载/拒答恢复；若自检正常且救援已开仍零交付，请记录 provider、model、是否空回复或接口错误，不能归因于提示词未生效。",
+      note: "只诊断本机配置与加载状态；若自检正常仍异常，请记录 provider、model、是否空回复或接口错误。",
     };
   } else if (op === "selfcheck" || op === "check-bypass") {
     // The extracted installer runs migrate before runtime dependencies are installed.
@@ -373,7 +286,7 @@ if (LEGACY[op]) {
     });
   } else
     throw Error(
-      "用法：purge-community status | host-status | diagnose | selfcheck [--json] | boost on|off | rewind on|off | patches [list|enable ids|disable ids] | probe [new] | audit [--limit n] | preset [status|install] | backup [prune|usage] | rollback <备份ID> | migrate <tgz> | apply | revert | uninstall | edit",
+      "用法：purge-community status | host-status | diagnose | selfcheck [--json] | boost on|off | thinking off|low|high|max | inject head|tail|both | probe [new] | audit [--limit n] | preset [status|install] | backup [prune|usage] | rollback <备份ID> | migrate <tgz> | apply | revert | uninstall | edit",
     );
   console.log(JSON.stringify(result, null, 2));
 } catch (e) {

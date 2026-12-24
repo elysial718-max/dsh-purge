@@ -53,7 +53,6 @@ const responses = {
     defaultContent: "Default test prompt",
   },
   "/dsh-purge/own-servers": { ok: true, content: "example.test" },
-  "/dsh-purge/hooks-deny": { ok: true, hooksDenyBypass: false },
   "/dsh-purge/drill-grant": { ok: true, granted: false },
 };
 const storage = {

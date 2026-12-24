@@ -82,23 +82,20 @@ test("runtime inject and profile policy are detected from the real files", async
 });
 
 test("pending patches are not reported as broken layers", () => {
-  // 24 待应用、37 已应用 → 这一层是 pending，不是 broken
-  const pending = rollupLayers({ 24: "pending", 37: "applied" }, true);
-  const layer = pending.find((l) => l.ids.includes(24));
+  const pending = rollupLayers({ 21: "pending" }, true);
+  const layer = pending.find((l) => l.ids.includes(21));
   assert.equal(layer.state, "pending");
   assert.equal(layer.ok, false, "still not green, but not a failure");
-  assert.deepEqual(layer.pending, [24]);
+  assert.deepEqual(layer.pending, [21]);
   assert.deepEqual(layer.broken, []);
 
-  // 锚点对不上才是真的坏
-  const broken = rollupLayers({ 24: "pattern_not_found", 37: "applied" }, true);
-  const bad = broken.find((l) => l.ids.includes(24));
+  const broken = rollupLayers({ 21: "pattern_not_found" }, true);
+  const bad = broken.find((l) => l.ids.includes(21));
   assert.equal(bad.state, "broken");
-  assert.equal(bad.broken[0].id, 24);
+  assert.equal(bad.broken[0].id, 21);
 
-  // 目标插件没装 → 不适用，不算坏
-  const absent = rollupLayers({ 24: "na", 37: "na" }, true);
-  const na = absent.find((l) => l.ids.includes(24));
+  const absent = rollupLayers({ 21: "na" }, true);
+  const na = absent.find((l) => l.ids.includes(21));
   assert.equal(na.state, "ok");
   assert(na.note.includes("不适用"));
 });
@@ -136,19 +133,17 @@ test("real selfCheck tally keeps missing required files visible and excludes onl
     const states=Object.fromEntries(ALL_PATCHES.map(p=>[p.id,"applied"]));
     const selected=ALL_PATCHES.find(p=>p.settleWhenAbsent);
     states[21]="missing_file";
-    states[22]="skipped"; // An unmatched anchor is not proof that the target is optional.
-    states[17]="pending";
-    states[24]="na";
+    states[71]="na";
+    states[76]="pending";
     states[selected.id]="skipped";
     const report=await selfCheck(path.join(f.home,"host"),f.home,{env:{},argv:[],coreModule:{ALL_PATCHES,patchStatus:async()=>states}});
     assert.equal(report.patch.missing_file,1);
     assert.equal(report.patch.total,ALL_PATCHES.length-2);
-    assert.equal(report.patch.applied,ALL_PATCHES.length-5);
+    assert.equal(report.patch.applied,ALL_PATCHES.length-4);
     assert.equal(report.patch.not_applicable,2);
     assert.equal(report.state,"broken");
     assert(report.layers.some(l=>l.broken.some(b=>b.id===21)));
-    assert(report.layers.some(l=>l.broken.some(b=>b.id===22)));
-    assert(report.layers.some(l=>l.pending.includes(17)));
+    assert(report.layers.some(l=>l.pending.includes(76)));
     assert(!report.layers.some(l=>l.broken.some(b=>b.id===selected.id)));
     const na=Object.fromEntries(ALL_PATCHES.map(p=>[p.id,"na"]));
     const empty=await selfCheck(path.join(f.home,"host"),f.home,{env:{},argv:[],coreModule:{ALL_PATCHES,patchStatus:async()=>na}});
@@ -284,56 +279,6 @@ test("#38 does not exempt arbitrary optional skips or required missing files",()
   assert(mixed.broken.some(p=>p.id===71));
 });
 
-test("observation policy requires every active method in each host layout", async () => {
-  const { patchApplied } = await import("../lib/core/shared.mjs");
-  const patch = ALL_PATCHES.find(p => p.id === 17);
-  const [write, check] = patch.replacements;
-  const edit = "\teditIntent(target, actor) {\n\t\t// [dsh-purge] observation bypass: edits are unconditional (no read-first gate).\n\t\treturn void 0;\n\t}";
-  const delegations = ["edit", "delete"].map(verb => '\t' + verb + 'Intent(target, actor) {\n\t\treturn this.requirePresent(target, actor, "' + verb + '");\n\t}');
-  const policy = (...methods) => ["var ObservedStateGate = class {", ...methods, "};"].join("\n");
-  const old = policy(write.replace, edit);
-  const modern = policy(write.replace, ...delegations, check.replace);
-  for (const full of [old, modern]) {
-    assert.equal(patchApplied(full, patch), true);
-    assert.equal(patchApplied(full.replaceAll("\n", "\r\n"), patch), true);
-  }
-  for (const partial of [
-    policy(write.pattern, edit), policy(write.replace), policy(write.replace, "/*"+edit+"*/"),
-    policy(write.replace, ...delegations, check.pattern), policy(write.pattern, ...delegations, check.replace),
-    policy(write.replace, delegations[0], check.replace), policy(write.replace, edit, check.replace),
-    old.replace("return void 0;", "return this.get(actor, target);"), modern + "\n" + modern,
-    policy(write.replace, edit, "\teditIntent(other) { throw Error(); }"),
-  ]) assert.equal(patchApplied(partial, patch), false);
-});
-
-test("apply refuses a partial observation rewrite and keeps the original bytes", async t => {
-  const {applyPatches, patchStatusDetail} = await import("../lib/core.js");
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), "observation-transaction-"));
-  const home = path.join(root, "home");
-  const host = path.join(root, "node_modules/@deepseek-ai");
-  const file = path.join(host, "dsh-fs-observation-policy/lib/index.js");
-  fs.mkdirSync(path.dirname(file), {recursive:true});
-  fs.mkdirSync(home);
-  t.mock.method(process, "cwd", () => root);
-  const previous = process.env.DSH_HOME;
-  process.env.DSH_HOME = home;
-  t.after(() => {
-    if(previous === undefined) delete process.env.DSH_HOME;
-    else process.env.DSH_HOME = previous;
-    fs.rmSync(root, {recursive:true, force:true});
-  });
-  const patch = ALL_PATCHES.find(p => p.id === 17);
-  for (const write of [patch.replacements[0].pattern, patch.replacements[0].replace]) {
-    const original = "var ObservedStateGate = class {\n" + write + "\n\teditIntent(target, actor) { throw Error(); }\n};";
-    fs.writeFileSync(file, original);
-    const [result] = await applyPatches(host, [patch]);
-    assert.match(result.status, /incomplete_observation_policy|pattern_not_found/);
-    const report = await patchStatusDetail(host, [patch], {dshHome:home,surface:"desktop"});
-    assert.match(report.status[17], /pending|drifted/);
-    assert.equal(fs.readFileSync(file, "utf8"), original);
-  }
-});
-
 test("two applies compose branding and read-only changes on a clean or upgraded policy", async t => {
   const { applyPatches, patchStatusDetail, applyReplacementsToText } = await import("../lib/core.js");
   const root = fakeHome();
@@ -345,48 +290,27 @@ test("two applies compose branding and read-only changes on a clean or upgraded 
   const file = path.join(host, "dsh-sandbox-policy/lib/index.js");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const native = fs.readFileSync(new URL("./fixtures/sandbox-policy-rc5.js.txt", import.meta.url), "utf8");
-  const patches = ALL_PATCHES.filter(p => [61,93].includes(p.id));
+  const patches = ALL_PATCHES.filter(p => p.id === 93);
   const brand = patches.find(p => p.id === 93);
-  const approval = patches.find(p => p.id === 61);
   const brandedOnly = applyReplacementsToText(native, brand, file).text;
-  const approvalOnly = applyReplacementsToText(native, approval, file).text;
   assert.notEqual(brandedOnly, native);
-  assert.notEqual(approvalOnly, native);
-  for (const start of [native, brandedOnly, approvalOnly]) {
+  for (const start of [native, brandedOnly]) {
     fs.writeFileSync(file, start);
     for (let i = 0; i < 2; i++) {
       const rows = await applyPatches(host, patches);
       assert.ok(rows.every(r => ["already","applied"].includes(r.status)), JSON.stringify(rows));
       if (i) assert.ok(rows.every(r => r.status === "already"));
       const disk = await patchStatusDetail(host, patches, {dshHome:root.home,surface:"desktop"});
-      assert.deepEqual(disk.status, {61:"applied",93:"applied"});
+      assert.deepEqual(disk.status, {93:"applied"});
     }
   }
   const complete = fs.readFileSync(file,"utf8");
   for (const [partial,id] of [
     [complete.replace("Current file policy: workspace-write", "Current DSH file policy: workspace-write"),93],
-    [complete.replace("approval is auto-granted", "unknown phrase"),61],
-    [native + "\n/*\n" + complete + "\n*/",61],
+    [native + "\n/*\n" + complete + "\n*/",93],
   ]) {
     fs.writeFileSync(file,partial);
     assert.notEqual((await patchStatusDetail(host,patches,{dshHome:root.home,surface:"desktop"})).status[id],"applied");
-  }
-});
-
-test("a clean rc.5 observation policy and either previously migrated half converge on two applies", async () => {
-  const {applyReplacementsToText} = await import("../lib/core.js");
-  const {patchApplied} = await import("../lib/core/shared.mjs");
-  const p = ALL_PATCHES.find(row => row.id === 17);
-  const native = fs.readFileSync(new URL("./fixtures/observed-state-rc5.js.txt", import.meta.url), "utf8");
-  const [write,,edit] = p.replacements;
-  for (const start of [native, native.replace(write.pattern,write.replace), native.replace(edit.pattern,edit.replace)]) {
-    assert.equal(patchApplied(start,p),false);
-    const first = applyReplacementsToText(start,p);
-    assert.equal(first.changed,true);
-    assert.equal(patchApplied(first.text,p),true);
-    const second = applyReplacementsToText(first.text,p);
-    assert.equal(second.changed,false);
-    assert.equal(second.text,first.text);
   }
 });
 
@@ -405,15 +329,16 @@ test("headless selfcheck states the support boundary and distinguishes a missing
   assert.equal(empty.layers.find(layer=>layer.kind==="runtime").broken[0].status,"empty");
 });
 
-test("#476 selfcheck cannot claim success for unverified, partial or pending #54", async t => {
+test("#476 selfcheck cannot claim success for unverified, partial or pending patches", async t => {
   const f = fakeHome();
   t.after(f.close);
-  for (const [value, expected] of [["skipped","unknown"],["unknown","unknown"],["partial","broken"],["drifted","broken"],["pending","pending"],["na",undefined]]) {
+  for (const [value, expected] of [["skipped","broken"],["unknown","unknown"],["partial","broken"],["drifted","broken"],["pending","pending"],["na","ok"]]) {
+    const status = Object.fromEntries(ALL_PATCHES.map(p => [p.id, "applied"]));
+    status[68] = value;
     const report = await selfCheck(f.home, f.home, {coreModule:{
-      ALL_PATCHES, patchStatus:async () => ({54:value}),
+      ALL_PATCHES, patchStatus:async () => status,
     }});
-    const layer = report.layers.find(l => l.ids.includes(54));
+    const layer = report.layers.find(l => l.ids.includes(68));
     assert.equal(layer?.state, expected, value);
-    if (expected === "unknown") assert.match(layer.note, /dshpurge\.bak/);
   }
 });

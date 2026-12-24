@@ -26,7 +26,6 @@ function useText() {
 export function StatusExtras({ status = null, onStatus = () => {} }) {
   const [check, setCheck] = useState(null);
   const [boost, setBoost] = useState(null);
-  const [rescue, setRescue] = useState(null);
   const [thinkingOff, setThinkingOff] = useState(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -38,7 +37,6 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       apiJson("/dsh-purge/boost")
         .then((r) => {
           setBoost(!!r.enabled);
-          setRescue(r.refusalRetryEffort === "off");
           setThinkingOff(r.thinkingEffort === "off");
         })
         .catch(() => setBoost(null)),
@@ -72,30 +70,19 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       setBusy(false);
     }
   }
-  async function switchSetting(field) {
+  async function toggleThinking() {
     try {
       const r = await apiJson("/dsh-purge/boost", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          [field]: !(field === "rescue" ? rescue : thinkingOff),
-        }),
+        body: JSON.stringify({ thinkingOff: !thinkingOff }),
       });
-      if (field === "rescue") {
-        setRescue(r.refusalRetryEffort === "off");
-        setNotice(
-          r.refusalRetryEffort === "off"
-            ? t("maint.rescueOn")
-            : t("maint.rescueOff"),
-        );
-      } else {
-        setThinkingOff(r.thinkingEffort === "off");
-        setNotice(
-          r.thinkingEffort === "off"
-            ? t("maint.defaultOff")
-            : t("maint.defaultMax"),
-        );
-      }
+      setThinkingOff(r.thinkingEffort === "off");
+      setNotice(
+        r.thinkingEffort === "off"
+          ? t("maint.defaultOff")
+          : t("maint.defaultMax"),
+      );
     } catch (e) {
       setNotice(e.message);
     }
@@ -303,34 +290,6 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       h(
         "span",
         { className: "dshpp-line-main" },
-        t("maint.plain"),
-        h(HelpTip, { title: t("maint.plain") }, t("maint.plainHint")),
-        h(
-          "b",
-          null,
-          rescue === null
-            ? "…"
-            : rescue
-              ? t("maint.enabled")
-              : t("maint.disabled"),
-        ),
-      ),
-      h(
-        Btn,
-        {
-          tiny: true,
-          disabled: rescue === null,
-          onClick: () => switchSetting("rescue"),
-        },
-        rescue ? t("maint.off") : t("maint.on"),
-      ),
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
         t("maint.default"),
         h(HelpTip, { title: t("maint.default") }, t("maint.defaultHint")),
         h(
@@ -348,7 +307,7 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         {
           tiny: true,
           disabled: thinkingOff === null,
-          onClick: () => switchSetting("thinkingOff"),
+          onClick: toggleThinking,
         },
         thinkingOff ? t("maint.off") : t("maint.on"),
       ),
@@ -923,7 +882,7 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
       h(
         "a",
         {
-          href: "https://github.com/kingcharleslzy-ai/dsh-purge/releases",
+          href: "https://github.com/elysial718-max/dsh-purge/releases",
           target: "_blank",
           rel: "noreferrer",
         },

@@ -29,12 +29,9 @@ import {
   patchGroupCounts,
   PatchGroups,
   PatchHealth,
-  PatchGroupSwitches,
   PatchApplySteps,
 } from "./patch-status.js";
 import { noticeNode, Btn } from "./primitives.js";
-import { CompactionGuardSection } from "./compaction-guard.js";
-import { HooksDenySection } from "./advanced.js";
 import { RestartAsk, restartDsh, detectHostTheme } from "./restart.js";
 import {
   listedCeiling,
@@ -1222,9 +1219,6 @@ export function PurgifySection({
             ),
         ),
       !limited && !scoped && h(PatchHealth, { state: s }),
-      readSettings &&
-        !scoped &&
-        h(PatchGroupSwitches, { state: s, onSaved: refreshStatus }),
       !limited &&
         h(
           "details",
@@ -1250,15 +1244,6 @@ export function PurgifySection({
           h(PatchGroups, { state: s }),
         ),
       !limited && !scoped && h(PatchApplySteps, null),
-      page === "status" &&
-        !limited &&
-        h(
-          CompactionGuardSection,
-          { active },
-          readSettings &&
-            !scoped &&
-            h(HooksDenySection, { onSaved: refreshStatus }),
-        ),
       askUninstall
         ? h(
             "div",

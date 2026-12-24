@@ -28,7 +28,7 @@ test('actual Cordis dispose clears owned globals, timer and delayed callbacks; r
  const home=fs.mkdtempSync(path.join(os.tmpdir(),'purge-disposal-'));const prev=process.env.DSH_HOME;
  process.env.DSH_HOME=home;fs.writeFileSync(path.join(home,'prompt-inject.md'),'ORDINARY LOCAL TEST INSTRUCTIONS');
  const root=new Context();const service=root.plugin(Prompt);await service;
- const cfg={enabled:true,stripMnemon:false,capabilityProtocol:false,excludePresets:[]};
+ const cfg={enabled:true,stripMnemon:false,excludePresets:[]};
  const mount=()=>root.plugin({name:'isolated-lifecycle',apply(ctx){installIdentityOverride(ctx,cfg);}});
  try {
   let owner=mount();await owner;await tick();

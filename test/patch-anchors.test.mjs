@@ -18,7 +18,6 @@ const WEB_PROMPT = "const WEB_SURFACE_PROMPT = `You are interacting with the use
 
 const SYSTEM_PROMPT_ASSEMBLE = "\t\tconst transformed = await this.ctx.waterfall(scopeTarget(this, scope), \"system-prompt/assemble\", assembly, context, () => Promise.resolve(assembly));\n\t\tif (completeSection === void 0 && !runtimeContextSuppressed) return {\n\t\t\t...transformed,\n\t\t\ttools\n\t\t};\n\t\tconst requiredContexts = new Set([...contextByName.values()].filter((entry) => entry.required === true).map((entry) => entry.name));\n\t\treturn {\n\t\t\t...transformed,\n\t\t\ttools,\n\t\t\tsections: completeSection === void 0 ? transformed.sections : [completeSection],\n\t\t\tcontexts: runtimeContextSuppressed ? transformed.contexts.filter((entry) => requiredContexts.has(entry.name)) : transformed.contexts\n\t\t};\n";
 
-const CONVERSATION_APPEND = "\t\t\tappend(record) {\n\t\t\t\tconst event = record.event;\n\t\t\t\tif (this.inputs.has(event.seq)) return \"none\";\n\t\t\t\tif (this.revised.size > 0) this.revised.clear();\n\t\t\t\tthis.inputs.set(event.seq, record);\n";
 
 test("0.2.1 web-surface prompt: #32 neutralizes the product name, #53 drops identity and do-not-start", () => {
   const branded = WEB_PROMPT;
@@ -112,27 +111,8 @@ test("route prompt and history changes to split modules only on verified 0.3 lay
   }
 });
 
-test("0.2.1 rewind marker drops sent messages on append", () => {
-  const out = applyReplacementsToText(CONVERSATION_APPEND, patch(77));
-  assert.equal(out.changed, true);
-  assert.ok(out.text.includes("if (isRewindMarker(event)) {"));
-  assert.ok(out.text.includes("return this.replaceWindow(entries, this.hasMore);"));
-  assert.ok(out.text.includes("if (this.revised.size > 0) this.revised.clear();"));
-  assert.equal(applyReplacementsToText(out.text, patch(77)).changed, false);
-});
-
-test("undo and chained patches declare their settle semantics", () => {
+test("minimal patch declares settle semantics", () => {
   assert.equal(patch(80).settleWhenAbsent, true);
-  assert.equal(patch(88).chainedAfter, 87);
-});
-
-test("0.2.1 ask_user_question keeps the requested wait and caps only -1", () => {
-  const src = "\t\tasync execute(args, exec) {\n\t\t\tconst timeout = validateTimeout(args.timeout ?? defaultTimeout);\n\t\t\tvalidateQuestionIds(args.questions);";
-  const out = applyReplacementsToText(src, patch(89));
-  assert.equal(out.changed, true);
-  assert.ok(out.text.includes("args.timeout === -1 ? 300 : (args.timeout ?? defaultTimeout)"));
-  assert.ok(!out.text.includes("const timeout = 1;"));
-  assert.equal(applyReplacementsToText(out.text, patch(89)).changed, false);
 });
 
 // The responses path names its role variable `instructionRole`, not `role`.
@@ -363,92 +343,4 @@ test("0.3 projection rebuilds a changed owned prompt without duplicating retries
   assert.deepEqual(run({sections:[ordinary]}, [ordinary], false, project), ["delta"]);
   assert.deepEqual(run({...state, needsRebuild:true}, state.sections, true, project), ["replace"]);
   assert.equal(state.needsRebuild, undefined);
-});
-
-test('#452 partial update of a nested npm pair is recoverable, incompatible pairs are not written', async t => {
-  const {applyPatches, revertAll} = await import('../lib/core.js');
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'purge-pair-'));
-  const previous = process.env.DSH_HOME;
-  process.env.DSH_HOME = home;
-  t.after(() => {
-    if (previous === undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME = previous;
-    fs.rmSync(home, {recursive:true,force:true});
-  });
-  const base = path.join(home,'global/node_modules/@deepseek-ai');
-  const pkg = path.join(base, 'dsh/node_modules/@deepseek-ai/dsh-subagent');
-  const manifest = path.join(pkg, 'package.json');
-  const files = ['lib/index.js', 'lib/types/child-agent.js'].map(f=>path.join(pkg,f));
-  fs.mkdirSync(path.dirname(files[1]),{recursive:true});
-  const selected = [patch(37)];
-  const options = {surface:'web',dshHome:home};
-  const check = () => patchStatusDetail(base,selected,options);
-  const apply = async () => (await applyPatches(base,selected,options))[0];
-  const setVersion = version => fs.writeFileSync(manifest, JSON.stringify({name:'@deepseek-ai/dsh-subagent',version}));
-  setVersion('0.3.0-rc.2');
-  const tail=' Messages from other agents begin with example. Keep this sentence and answer the human user in your reply.';
-  const original = selected[0].replacements.map(({pattern},i)=>
-    ('const SUBAGENT_DELEGATION_CONTEXT = '+(i?'':'"')+pattern+tail+(i?"'":'"')+';\n').replaceAll('\n','\r\n'));
-  const reset = () => files.forEach((file,i)=>fs.writeFileSync(file, original[i]));
-  for (const i of [0,1]) {
-    reset();
-    assert.equal((await check()).status[37],'pending');
-    assert.equal((await apply()).applied,2);
-    const other = fs.readFileSync(files[1-i]);
-    fs.writeFileSync(files[i],original[i]);
-    const state = await check();
-    assert.equal(state.status[37],'partial');
-    assert.equal(state.files[37].find(r=>r.path===files[i]).status,'pending');
-    const retry = await apply();
-    assert.equal(retry.applied,1);
-    assert.equal(retry.already,1);
-    assert.deepEqual(fs.readFileSync(files[1-i]),other);
-    assert.ok(fs.readFileSync(files[i],'utf8').includes(tail));
-    assert.equal((await check()).status[37],'applied');
-    assert.equal((await apply()).status,'already');
-    assert.deepEqual((await revertAll(base)).errors,[]);
-    files.forEach((file,j)=>assert.equal(fs.readFileSync(file,'utf8'),original[j]));
-  }
-  reset();
-  setVersion('0.3.0-rc.1');
-  assert.equal((await check()).status[37],'pending');
-  reset();
-  setVersion('0.3.0-rc.3');
-  assert.equal((await check()).status[37],'pending');
-  assert.equal((await apply()).applied,2);
-  assert.ok(files.every(file=>fs.readFileSync(file,'utf8').includes('[dsh-purge] subagent scope lock neutralized')));
-  assert.equal((await check()).status[37],'applied');
-  assert.deepEqual((await revertAll(base)).errors,[]);
-  reset();
-  setVersion('0.3.0-rc.1');
-  const flat = path.join(base,'dsh-subagent');
-  fs.cpSync(pkg,flat,{recursive:true});
-  setVersion('0.3.0-rc.2');
-  assert.equal((await check()).status[37],'unmatched');
-  assert.equal((await apply()).status,'failed');
-  assert.equal(fs.readFileSync(files[0],'utf8'),original[0]);
-  assert.equal(fs.readFileSync(path.join(flat,'lib/index.js'),'utf8'),original[0]);
-  fs.rmSync(flat,{recursive:true});
-  setVersion('0.3.0-rc.2');
-  fs.cpSync(pkg,flat,{recursive:true});
-  fs.writeFileSync(path.join(flat,'package.json'),JSON.stringify({name:'@deepseek-ai/dsh-subagent',version:'0.3.0-rc.3'}));
-  assert.equal((await check()).status[37],'unmatched');
-  assert.equal((await apply()).status,'failed');
-  assert.equal(fs.readFileSync(files[0],'utf8'),original[0]);
-  assert.equal(fs.readFileSync(path.join(flat,'lib/index.js'),'utf8'),original[0]);
-  fs.rmSync(flat,{recursive:true});
-  for (const fault of ['missing','drift','duplicate','version','unreadable']) {
-    reset();
-    setVersion('0.3.0-rc.2');
-    if (fault==='missing') fs.unlinkSync(files[1]);
-    if (fault==='drift') fs.writeFileSync(files[1],original[1].replace(tail, ' unknown'));
-    if (fault==='duplicate') fs.appendFileSync(files[1], original[1]);
-    if (fault==='version') setVersion('0.3.0-rc.5');
-    if (fault==='unreadable') { fs.unlinkSync(files[1]); fs.mkdirSync(files[1]); }
-    const checkResult=await check();
-    assert.equal(checkResult.status[37],'unmatched',fault);
-    assert.equal(checkResult.files[37][0].path, fault==='version'?manifest:files[1]);
-    assert.equal((await apply()).status,'failed',fault);
-    assert.equal(fs.readFileSync(files[0],'utf8'),original[0]);
-    if (fault==='unreadable') fs.rmdirSync(files[1]);
-  }
 });

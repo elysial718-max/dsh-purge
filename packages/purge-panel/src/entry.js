@@ -14,10 +14,9 @@ import sidebarGlyph from "./assets/sidebar-glyph.png";
 import { bindSessionContext } from "./state/session-context.js";
 import { bindPresetMenu } from "./state/preset-menu.js";
 import { installLegacyVisibility } from "./state/legacy-visibility.js";
-import { installRewindDraftSync } from "./components/rewind.js";
+import { bindSessionHost } from "./state/session-host.js";
 import { WelcomeNotice } from "./components/welcome.js";
 import { EnvAdaptSendGate } from "./components/env-gate.js";
-import { CompactionGuardNotice } from "./components/compaction-guard.js";
 
 export const name = __COMMUNITY__ ? "dsh-purge-community" : "dsh-purge-panel";
 
@@ -83,7 +82,7 @@ function NoticePage() {
     {
       inline: true,
       repo: __COMMUNITY__
-        ? "https://github.com/kingcharleslzy-ai/dsh-purge"
+        ? "https://github.com/elysial718-max/dsh-purge"
         : undefined,
     },
     h(PurgePage),
@@ -107,11 +106,10 @@ export function PanelOverlays() {
       ? null
       : h(WelcomeNotice, {
           repo: __COMMUNITY__
-            ? "https://github.com/kingcharleslzy-ai/dsh-purge"
+            ? "https://github.com/elysial718-max/dsh-purge"
             : undefined,
         }),
     h(EnvAdaptSendGate),
-    h(CompactionGuardNotice),
     st.authOpen ? h(AuthGate, { pending: st.pending }) : null,
   );
 }
@@ -192,6 +190,9 @@ function installRuntime(ctx) {
   ctx.inject(["sessions", "uiWorkspace"], (host) => {
     host.effect(() => bindSessionContext(host), "panel session context");
   });
+  ctx.inject(["sessions", "uiWorkspace", "conversation"], (host) => {
+    bindSessionHost(host);
+  });
   ctx.inject(["remote", "remote.agentPresets"], (host) =>
     host.effect(
       () => bindPresetMenu(document, () => host.remote.agentPresets.list()),
@@ -199,10 +200,6 @@ function installRuntime(ctx) {
     ),
   );
   ctx.effect(startGrantSync, "panel grant sync");
-  // Legacy API callers can still restore a composer draft. This slot renders nothing.
-  ctx.inject(["sessions", "uiWorkspace", "conversation"], (host) =>
-    installRewindDraftSync(host),
-  );
   ctx.slots.inject("shell.overlay", () =>
     ctx.slots.register(
       {

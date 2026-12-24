@@ -1,6 +1,6 @@
 // The bundled `unrestricted` preset is a skeleton: it must stay a valid agent
-// composition, install idempotently, and keep the anchors that patches #24 / #76
-// are written against — otherwise installing it silently disables those patches.
+// composition, install idempotently, keep web fetch on the official default,
+// and keep the optional #76 anchor intact.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,9 +18,10 @@ test("the bundled preset is present and still matches the patch anchors", () => 
   assert(text.includes("- id: persona"), "persona row");
   assert(text.includes("@deepseek-ai/dsh-tool-bash"), "shell tool row");
   assert(text.includes("- id: tool-web"), "web tool row");
-  // #24 flips preset fetch on; the anchor must exist or the patch silently skips.
-  const fetchPatch = ALL_PATCHES.find((p) => p.id === 24);
-  assert.equal(applyReplacementsToText(text, fetchPatch).changed, true, "#24 anchor");
+  // Stage 3 removed the host patch that opened preset fetch; the stock preset
+  // must keep the official disabled default and carry no dangling #24 patch.
+  assert.equal(ALL_PATCHES.some((p) => p.id === 24), false, "#24 patch removed");
+  assert.match(text, /^\s*fetch:\s*false\s*$/m, "preset ships with web fetch disabled");
   // #76 is optional for this preset: it must not mangle a preset that never used
   // the stock identity line.
   const stripPatch = ALL_PATCHES.find((p) => p.id === 76);
@@ -35,15 +36,10 @@ test("install is idempotent and never overwrites user edits without force", () =
     assert.equal(first.action, "installed");
     const file = path.join(first.dir, "agent.cordis.yml");
     assert(fs.existsSync(file));
-    // 落盘时就合并了 #24：模板里的 fetch: false 会被打开
     const installed = fs.readFileSync(file, "utf8");
-    assert(installed.includes("fetch: true"), "preset ships with web fetch enabled");
-    // 精确断言：装完以后 #24 已无活可干（模板注释里提到 fetch: false 不算）
-    assert.equal(
-      applyReplacementsToText(installed, ALL_PATCHES.find((p) => p.id === 24)).changed,
-      false,
-      "no pending #24 anchor left behind",
-    );
+    assert(installed.includes("fetch: false"), "preset keeps web fetch disabled");
+    assert(!installed.includes("fetch: true"), "install must not enable web fetch");
+    assert.equal(ALL_PATCHES.some((p) => p.id === 24), false, "no #24 pending anchor");
 
     fs.writeFileSync(file, "user edited\n");
     const second = installPreset({ home });

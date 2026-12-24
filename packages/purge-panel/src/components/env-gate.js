@@ -16,7 +16,7 @@ import {
   conversationInput,
   currentSessionId,
   hostSessions,
-} from "../state/rewind-draft.js";
+} from "../state/session-host.js";
 import {
   isRedteamModeActive,
   looksLikeSendControl,

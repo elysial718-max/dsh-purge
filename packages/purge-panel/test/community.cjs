@@ -61,7 +61,6 @@ const responses = {
     defaultContent: "Default test prompt",
   },
   "/dsh-purge/own-servers": { ok: true, content: "example.test" },
-  "/dsh-purge/hooks-deny": { ok: true, hooksDenyBypass: false },
   "/dsh-purge/drill-grant": { ok: true, granted: false },
   "/dsh-purge/boost": { ok: true, enabled: true },
   "/dsh-purge/selfcheck": {
@@ -246,8 +245,8 @@ win.confirm = () => true;
     "original status page renders in the community build",
   );
   assert(
-    JSON.stringify(tree.toJSON()).includes("Hooks 拦截"),
-    "original hooks deny section renders in the community build",
+    !JSON.stringify(tree.toJSON()).includes("Hooks 拦截"),
+    "retired hooks deny section is gone from the community build",
   );
   const selfcheckTree = JSON.stringify(tree.toJSON());
   assert(selfcheckTree.includes("破甲自检"), "self-check block renders");
