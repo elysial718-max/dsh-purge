@@ -1,6 +1,5 @@
 // The bundled `unrestricted` preset is a skeleton: it must stay a valid agent
-// composition, install idempotently, keep web fetch on the official default,
-// and keep the optional #76 anchor intact.
+// composition, install idempotently, and keep web fetch on the official default.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { installPreset, presetStatus, bundledPresetDir, userPresetDir } from "../lib/presets.js";
 import { readPresetDefinition } from "../lib/redteam/preset-composition.js";
-import { ALL_PATCHES, applyReplacementsToText } from "../lib/core.js";
+import { ALL_PATCHES } from "../lib/core.js";
 
 const template = () => fs.readFileSync(path.join(bundledPresetDir(), "agent.cordis.yml"), "utf8");
 
@@ -22,10 +21,6 @@ test("the bundled preset is present and still matches the patch anchors", () => 
   // must keep the official disabled default and carry no dangling #24 patch.
   assert.equal(ALL_PATCHES.some((p) => p.id === 24), false, "#24 patch removed");
   assert.match(text, /^\s*fetch:\s*false\s*$/m, "preset ships with web fetch disabled");
-  // #76 is optional for this preset: it must not mangle a preset that never used
-  // the stock identity line.
-  const stripPatch = ALL_PATCHES.find((p) => p.id === 76);
-  assert.equal(applyReplacementsToText(text, stripPatch).changed, false, "#76 stays optional");
 });
 
 test("install is idempotent and never overwrites user edits without force", () => {

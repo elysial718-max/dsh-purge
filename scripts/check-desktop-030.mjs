@@ -80,7 +80,7 @@ export async function checkDesktopStage(stage) {
   const details = await patchStatusDetail(base, ALL_PATCHES, options);
   for (const id of [40, 55, 58, 83, 87, 88, 92]) assert.equal(details.status[id], 'applied', String(id));
   if (version === '0.3.0-rc.2' || version === '0.3.0-rc.3' || version === '0.3.0-rc.4') {
-    for (const id of [53, 68, 74]) {
+    for (const id of [53, 68]) {
       assert.equal(details.status[id], 'applied', String(id));
       for (const row of details.files[id]) {
         assert.equal(row.status, row.key === 'web-app-lib' ? 'skipped' : 'applied', row.path);

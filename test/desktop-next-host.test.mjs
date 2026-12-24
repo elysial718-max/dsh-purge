@@ -273,8 +273,9 @@ test("补丁：写失败显式报错，原文与备份都可回滚，恢复后�
   for (const pkg of ["dsh-agent-instructions", "dsh-agent-loop", "dsh-system-prompt"]) {
     write(path.join(aiBase, pkg, "package.json"), JSON.stringify({ name: pkg, version: "0.2.1-rc.2" }));
   }
-  const patch1 = core.ALL_PATCHES.find((p) => p.id === 1);
-  const target = path.join(aiBase, "dsh-agent-instructions", "lib", "index.js");
+  write(path.join(aiBase, "dsh-agent-instructions", "lib", "index.js"), "// host");
+  const patch1 = core.ALL_PATCHES.find((p) => p.id === 66);
+  const target = path.join(aiBase, "dsh-system-prompt", "lib", "index.js");
   const original = patch1.replacements[0].pattern + ";";
   write(target, original);
   process.env.DSH_BASE = aiBase;
@@ -432,7 +433,7 @@ test("only positively identified community shells skip the official Desktop oper
     const report = await core.patchStatus(base,shell,{surface:"desktop",dshHome:TMP});
     assert.equal(desktopIdentity(inst.resources).kind,"bundled-cli");
     assert.equal(shell.every(p => report[p.id]==="na"), name==="dsh-desktop");
-    const shared = core.ALL_PATCHES.filter(p=>[82,92].includes(p.id));
+    const shared = core.ALL_PATCHES.filter(p=>[91,92].includes(p.id));
     assert.equal((await core.patchDrift(base,shared,{surface:"desktop",dshHome:TMP})).checked,2);
   }
 });

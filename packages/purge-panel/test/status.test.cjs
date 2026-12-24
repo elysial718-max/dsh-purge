@@ -281,13 +281,13 @@ test("the compatibility strip distinguishes archived, kernel-only and unknown fu
   }
 });
 
-test("#71 missing and unreadable files remain visible in patch detail", () => {
+test("#91 missing and unreadable files remain visible in patch detail", () => {
   const h = harness();
   const state = {
     ai_base: "/fixture",
-    patch_status: { 71: "missing_file" },
+    patch_status: { 91: "missing_file" },
     patch_files: {
-      71: [{ path: "/fixture/local/agent.cordis.yml", status: "missing_file" }],
+      91: [{ path: "/fixture/local/agent.cordis.yml", status: "missing_file" }],
     },
   };
   const render = () =>
@@ -295,8 +295,8 @@ test("#71 missing and unreadable files remain visible in patch detail", () => {
   assert.match(render(), /0 \/ 1/);
   assert.match(render(), /缺少预设文件/);
   assert.match(render(), /fixture\/local\/agent.cordis.yml/);
-  state.patch_status[71] = "unknown";
-  state.patch_files[71][0].status = "unreadable";
+  state.patch_status[91] = "unknown";
+  state.patch_files[91][0].status = "unreadable";
   assert.match(render(), /无法读取/);
 });
 
@@ -305,10 +305,10 @@ test("panel uses shared counts for required, optional and unknown states", async
   const ui = harness();
   for (const metadata of [
     { id: 90 },
-    { id: 71 },
-    { id: 3, optional: true },
-    { id: 4, settleWhenAbsent: true },
-    { id: 76 },
+    { id: 91 },
+    { id: 73, optional: true },
+    { id: 92, settleWhenAbsent: true },
+    { id: 93 },
   ]) {
     for (const status of [
       "applied",

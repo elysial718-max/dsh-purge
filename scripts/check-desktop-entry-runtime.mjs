@@ -38,9 +38,8 @@ if (!process.versions.electron) {
     fs.writeFileSync(prompt, "unchanged prompt");
     const { ALL_PATCHES, applyPatches, patchStatus, patchDrift, targetFiles } =
       await import("../lib/core.js");
-    const patches = ALL_PATCHES.filter((p) => [82, 83].includes(p.id));
-    const profileFallback = patches.find(({ id }) => id === 82);
-    const original = [profileFallback.replacements[0].pattern, hostExitFixture].join("\n");
+    const patches = ALL_PATCHES.filter((p) => [83].includes(p.id));
+    const original = hostExitFixture;
     const reports = [];
     for (const layout of [
       "main.js",
@@ -68,7 +67,7 @@ if (!process.versions.electron) {
       );
       assert.deepEqual(
         await patchStatus(host, patches, { dshHome: home, surface: "desktop" }),
-        { 82: "applied", 83: "applied" },
+        { 83: "applied" },
       );
       assert.equal(
         (await patchDrift(host, patches, { dshHome: home, surface: "desktop" }))

@@ -184,15 +184,14 @@ test("fileOptional keeps a knowingly stale target from turning the patch red", a
 
 test("shared counters preserve required errors and explicit applicability", async () => {
   const {tallyDisplayPatches, groupPatchesForDisplay, rollupDisplayStatus} = await import("../lib/core/verify.mjs");
-  for (const patch of [{id:90},{id:71},{id:3,optional:true},{id:4,settleWhenAbsent:true},{id:76}]) {
+  for (const patch of [{id:90},{id:66},{id:73,optional:true},{id:92,settleWhenAbsent:true},{id:93}]) {
     for (const status of ["applied","already","partial","pending","missing_file","unreadable","unknown","skipped","disabled","off","na","not_needed","future_error",undefined]) {
       const rows=[{...patch,status}];
       const display=tallyDisplayPatches(rows);
       const self=tallyPatchStatus({[patch.id]:status},[patch]);
       const inactive = ["disabled","off","na"].includes(status) ||
         (status==="missing_file" && patch.optional===true) ||
-        (status==="skipped" && patch.settleWhenAbsent===true) ||
-        (status==="not_needed" && patch.id===76);
+        (status==="skipped" && patch.settleWhenAbsent===true);
       const applied = status==="applied" || status==="already";
       assert.equal(display.total,inactive?0:1,JSON.stringify(rows));
       assert.equal(display.ready,applied?1:0,JSON.stringify(rows));
@@ -207,12 +206,6 @@ test("shared counters preserve required errors and explicit applicability", asyn
     assert.notEqual(rollupDisplayStatus(["applied",status]),"applied");
 });
 
-test("only preset 76 can report not_needed as a soft result", async () => {
-  const {isPatchResultSoftOk} = await import('../lib/core/verify.mjs');
-  assert.equal(isPatchResultSoftOk({patch_id:76,status:'not_needed'}),true);
-  assert.equal(isPatchResultSoftOk({patch_id:57,status:'not_needed'}),false);
-  assert.equal(isPatchResultSoftOk({patch_id:76,status:'read_error'}),false);
-});
 test("restart follows writes and pending archive handoff, not completeness or sealed status", async () => {
   const {applyShouldRestart} = await import('../lib/settle-policy.js');
   const idle = {complete:true,sealed:true,appliedCount:0,promptAction:"current",multi:{hosts:[{report:[{status:'already'}],flash:{ok:true,entry:'already_injected'}}]}};

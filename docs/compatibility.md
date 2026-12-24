@@ -85,7 +85,7 @@
 | #36 | `tool-fs` | 措辞已由审批补丁写成 `Approval is auto-granted.` |
 | #62 | `dsh-tools` | rc.3 把判断只留在 `types/index.js` |
 
-- #50 **不是** optional，而是补了等价的"已达成"标记；#76 声明 `silentWhenMissing`，缺失时判 `skipped` 而不报红。
+- #50 **不是** optional，而是补了等价的"已达成"标记；当前 `silentWhenMissing` 只由 #95/#96 使用，缺失时判 `skipped` 而不报红。
 - 漂移判定：目标文件存在、marker 不在、锚点全不中 → `drifted`（不再软成功）；自标记补丁与 `silentWhenMissing` 补丁仍判 `skipped`；`fileOptional` 的目标漂移不牵连整条补丁。整段机制与排查动作见 [troubleshooting §7](troubleshooting.md#t-drift)。
 
 <a id="c-desktop-web"></a>

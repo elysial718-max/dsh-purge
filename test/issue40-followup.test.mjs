@@ -6,7 +6,6 @@ import path from "node:path";
 import { ALL_PATCHES, patchStatus, patchDrift } from "../lib/core.js";
 import { detectSurface } from "../lib/surface.js";
 import { hostSurface } from "../lib/instance.js";
-import { liangshenPresence } from "../lib/preset-presence.js";
 import { tallyPatchStatus } from "../lib/selfcheck.js";
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "purge-40-"));
@@ -25,7 +24,7 @@ function fixture() {
     },
   };
 }
-const patches = ALL_PATCHES.filter((p) => [71, 83].includes(p.id));
+const patches = ALL_PATCHES.filter((p) => [83].includes(p.id));
 test("#40 terminal desktop target uses its own shell, missing real shell remains broken", async () => {
   const f = fixture();
   try {
@@ -56,48 +55,6 @@ test("#40 terminal desktop target uses its own shell, missing real shell remains
         (p) => p.id === 83,
       ),
     );
-  } finally {
-    f.close();
-  }
-});
-test("#40 absent third-party family is na; installed-but-damaged stays missing", async () => {
-  const f = fixture();
-  try {
-    const opts = { dshHome: f.home, surface: "desktop" };
-    const status = await patchStatus(f.host, patches, opts);
-    assert.equal(status[71], "na");
-    assert.equal(
-      tallyPatchStatus({ 71: status[71] }, [patches.find((p) => p.id === 71)])
-        .total,
-      0,
-    );
-    const preset = path.join(f.home, ".agent-presets/liangshen");
-    fs.mkdirSync(preset, { recursive: true });
-    assert.equal(
-      (await patchStatus(f.host, patches, opts))[71],
-      "missing_file",
-    );
-    fs.writeFileSync(path.join(preset, "agent.cordis.yml"), "malformed: [");
-    assert.equal((await patchStatus(f.host, patches, opts))[71], "unmatched");
-    fs.rmSync(preset, { recursive: true });
-    const profile = path.join(f.home, "profiles/custom");
-    fs.mkdirSync(profile, { recursive: true });
-    fs.writeFileSync(
-      path.join(profile, "package.json"),
-      JSON.stringify({ dependencies: { "@linxin666/dsh-liangshen": "1" } }),
-    );
-    assert.equal(
-      (await patchStatus(f.host, patches, opts))[71],
-      "missing_file",
-    );
-    fs.writeFileSync(path.join(profile, "package.json"), "{broken");
-    assert.equal((await patchStatus(f.host, patches, opts))[71], "unknown");
-    const denied = {
-      readdirSync() {
-        throw Object.assign(Error("denied"), { code: "EACCES" });
-      },
-    };
-    assert.equal(liangshenPresence(f.home, denied), "unknown");
   } finally {
     f.close();
   }

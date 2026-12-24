@@ -111,10 +111,6 @@ test("route prompt and history changes to split modules only on verified 0.3 lay
   }
 });
 
-test("minimal patch declares settle semantics", () => {
-  assert.equal(patch(80).settleWhenAbsent, true);
-});
-
 // The responses path names its role variable `instructionRole`, not `role`.
 // Pinning the real host text keeps the #57 anchor from silently drifting to a
 // name no host version ever used — the failure mode is invisible because the
@@ -221,7 +217,7 @@ test("#57 covers both pi-ai paths that decide the developer role", () => {
 
 // Run the real rc.5 method fragments, with observable host-service boundaries.
 // Supplying a source directory additionally checks a pristine npm package.
-test("rc.5 keeps complete persona, selected tools and required contexts; first-step prepare runs before assemble", async () => {
+test("rc.5 keeps complete persona, selected tools and required contexts", async () => {
   const fs = await import("node:fs/promises");
   const vm = await import("node:vm");
   const path = await import("node:path");
@@ -238,7 +234,6 @@ test("rc.5 keeps complete persona, selected tools and required contexts; first-s
     return part;
   }
   const tail = await patched(fixture.assembleTail, "dsh-system-prompt", 40);
-  const prepare = await patched(fixture.preStep, "dsh-agent-loop", 74);
   const assemble = vm.runInNewContext('(async function(assembly, completeSection, runtimeContextSuppressed, contextByName) {' + tail + '})',
     {scopeTarget: () => null, scope: null, context: {}});
   const complete = {name:"user-persona", text:"User supplied text"};
@@ -253,16 +248,6 @@ test("rc.5 keeps complete persona, selected tools and required contexts; first-s
   assert.equal(result.tools, assembly.tools);
   ctx.waterfall = async () => { throw Error("provider failure"); };
   await assert.rejects(run(complete, false), /provider failure/);
-  const events = [];
-  const method = vm.runInNewContext('({' + prepare + '}).preStep', {
-    __dshPurgePrepareAssemble: () => events.push("prepare"),
-    assembleContextFor: () => ({}), renderContextSections: () => [], joinContextSections: () => "",
-  });
-  const agent = {phase:{kind:"running",abort:new AbortController()}, inbox:{claim:()=>[]},
-    loopCtx:{systemPrompt:{assemble:async()=>{events.push("assemble");return assembly;}}},
-    dispatch:{waterfall:async(_event,_args,next)=>next()},runtimeContext:{project:()=>undefined}};
-  assert.equal((await method.call(agent,"next-turn",{turn:1})).assembly, assembly);
-  assert.deepEqual(events, ["prepare","assemble"]);
 });
 
 // 权限/沙箱/审批补丁（含 #13 escalation widening）已整体移除：

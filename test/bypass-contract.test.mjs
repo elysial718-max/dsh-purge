@@ -24,8 +24,9 @@ function fingerprint(patch) {
 }
 
 const REMOVED_IDS = [
-  5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
-  30, 31, 34, 35, 36, 51, 59, 60, 61, 62, 63,
+  1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+  21, 25, 30, 31, 34, 35, 36, 43, 51, 59, 60, 61, 62, 63,
+  71, 74, 76, 80, 82,
 ];
 
 test("remaining prompt render guards exist with unchanged semantics", () => {

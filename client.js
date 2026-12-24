@@ -11024,7 +11024,7 @@ function AuthGate(props) {
 
 // ../../lib/patch-state.mjs
 function patchNotApplicable(patch, status) {
-  return status === "na" || status === "off" || status === "disabled" || status === "not_needed" && patch?.id === 76 || status === "missing_file" && patch?.optional === true || status === "skipped" && patch?.settleWhenAbsent === true;
+  return status === "na" || status === "off" || status === "disabled" || status === "missing_file" && patch?.optional === true || status === "skipped" && patch?.settleWhenAbsent === true;
 }
 function patchStateCategory(patch, status) {
   if (patchNotApplicable(patch, status)) return "inactive";
