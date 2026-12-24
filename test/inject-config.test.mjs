@@ -7,13 +7,13 @@ test('mergeInjectConfig：只写白名单字段，其它配置原样保留', () 
   const current = {
     enabled: true,
     postPrompt: 'custom',
-    autoRetry: false,
+    customField: false,
     excludePresets: ['a'],
   };
   const next = mergeInjectConfig(current, { excludeSessions: ['s1'], layers: { boost: false } });
   assert.equal(next.enabled, true, '未提交的字段不变');
   assert.equal(next.postPrompt, 'custom');
-  assert.equal(next.autoRetry, false);
+  assert.equal(next.customField, false);
   assert.deepEqual(next.excludePresets, ['a'], '未提交则保留原值');
   assert.deepEqual(next.excludeSessions, ['s1']);
   assert.deepEqual(next.layers, { boost: false });
@@ -25,7 +25,7 @@ test('mergeInjectConfig：忽略白名单外的恶意字段', () => {
   assert.equal(next.enabled, false);
   assert.equal(mergeInjectConfig(next, {enabled:'true'}).enabled, false);
   assert.equal(mergeInjectConfig(next, {enabled:true}).enabled, true);
-  assert.deepEqual(describeInjectConfig(next).layersActive, {main:false,boost:false,protocol:false});
+  assert.deepEqual(describeInjectConfig(next).layersActive, {main:false,boost:false});
   assert.equal(next.postPrompt, undefined, 'postPrompt 不在白名单内');
   assert.equal(next.evil, undefined);
 });
@@ -57,8 +57,8 @@ test('mergeInjectConfig：layers 合并而非整体替换，未写字段保持�
   assert.deepEqual(next.layers, { main: false, boost: false }, 'main 未被提交，保持 false');
 });
 
-test('mergeInjectConfig：layers 的非法键被丢弃', () => {
-  const next = mergeInjectConfig({}, { layers: { main: false, bogus: false, __proto__: false } });
+test('mergeInjectConfig：layers 的非法键与已移除的 protocol 被丢弃', () => {
+  const next = mergeInjectConfig({}, { layers: { main: false, bogus: false, protocol: false, __proto__: false } });
   assert.deepEqual(next.layers, { main: false });
 });
 
@@ -68,18 +68,18 @@ test('mergeInjectConfig：cur 为空或非法时返回干净对象', () => {
   assert.deepEqual(mergeInjectConfig({}, null), {});
 });
 
-test('describeInjectConfig：未分层时 layers 为 null，三层都跟随 enabled', () => {
+test('describeInjectConfig：未分层时 layers 为 null，两层都跟随 enabled', () => {
   const d = describeInjectConfig({ enabled: true, excludePresets: ['X'] });
   assert.equal(d.enabled, true);
   assert.equal(d.layers, null);
   assert.deepEqual(d.excludePresets, ['x']);
-  assert.deepEqual(d.layersActive, { main: true, boost: true, protocol: true });
+  assert.deepEqual(d.layersActive, { main: true, boost: true });
 });
 
 test('describeInjectConfig：分层后的逐层状态', () => {
   const d = describeInjectConfig({ enabled: true, layers: { boost: false } });
-  assert.deepEqual(d.layers, { main: true, boost: false, protocol: true });
-  assert.deepEqual(d.layersActive, { main: true, boost: false, protocol: true });
+  assert.deepEqual(d.layers, { main: true, boost: false });
+  assert.deepEqual(d.layersActive, { main: true, boost: false });
 });
 
 test('describeInjectConfig：空配置的默认呈现', () => {

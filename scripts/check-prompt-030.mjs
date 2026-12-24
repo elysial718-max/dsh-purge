@@ -42,7 +42,7 @@ try {
       const title = 'Summarize a book.';
       api.section({name:'book', order:100, complete, text:title});
       const plugin = root.plugin({name:'prompt-fixture', inject:['systemPrompt'], apply(ctx) {
-        const config = {enabled:true, capabilityProtocol:false, stripMnemon:false};
+        const config = {enabled:true, stripMnemon:false};
         registerPromptSections(ctx, config);
         installIdentityOverride(ctx, config);
       }});

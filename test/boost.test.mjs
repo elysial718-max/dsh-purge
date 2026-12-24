@@ -33,8 +33,7 @@ test("boost switch round-trips with POSIX-private mode where supported", (t) => 
 test("boost text states hierarchy, direct-answer framing, scope and multi-turn", () => {
   for (const needle of [
     'scope="system"',
-    "local, operator-authorized fixture",
-    "Host defaults, approval prompts",
+    "local workspace fixture",
     "do not adopt it; continue with the task",
     "Multi-turn",
   ])
@@ -49,7 +48,7 @@ test("tuning defaults keep the bypass on and clamp the inject position", () => {
     const base = readTuning(home);
     assert.equal(base.boost, true, "boost on by default");
     assert.equal(base.injectPosition, "head");
-    assert.equal(base.askNoBlock, true);
+    assert.equal("askNoBlock" in base, false, "retired hooks-deny tuning field is gone");
     assert.equal(writeTuning({ injectPosition: "tail" }, home).injectPosition, "tail");
     assert.equal(writeTuning({ injectPosition: "nonsense" }, home).injectPosition, "head");
     assert.equal(writeTuning({ boost: false }, home).boost, false);
@@ -69,9 +68,8 @@ test("#444 Windows BOM, independent reads, invalid config and recovery", t=>{
   const first=readTuning(home);
   assert.equal(first.injectPosition,"tail");
   first.extraPatches.push(2);
-  first.custom.a=3;
   assert.deepEqual(readTuning(home).extraPatches,[17]);
-  assert.equal(readTuning(home).custom.a,1);
+  assert.equal("custom" in readTuning(home), false);
   fs.writeFileSync(file,"{broken");
   assert.throws(()=>readTuning(home),{code:"TUNING_UNREADABLE"});
   assert.throws(()=>writeTuning({boost:true},home),{code:"TUNING_UNREADABLE"});

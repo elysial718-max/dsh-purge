@@ -46,7 +46,7 @@ try {
       const session = {surface: {nodes: [], systemNodes: []}};
       api.section({name: 'book', order: 100, complete, text: 'Summarize a book.'});
       const plugin = root.plugin({name: 'prompt-fixture', inject: ['systemPrompt'], apply(ctx) {
-        const config = {enabled: true, capabilityProtocol: false, stripMnemon: false};
+        const config = {enabled: true, stripMnemon: false};
         registerPromptSections(ctx, config);
         installIdentityOverride(ctx, config);
       }});

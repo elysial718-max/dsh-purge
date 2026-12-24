@@ -32,7 +32,7 @@
 实际使用时会出现两个需求：
 
 1. 某个会话在跑敏感内容，希望它不受注入影响，但其他会话照常。
-2. 只想关掉 boost 段（它的措辞较强），但保留主注入和能力协议。
+2. 只想关掉 boost 段（它的措辞较强），但保留主注入。
 
 ## 2. 新增配置
 
@@ -46,12 +46,11 @@
     layers:                # 按层关闭；不写的层保持开启
       main: true           # 主注入（prompt-inject.md）
       boost: true          # 尾部强化段
-      protocol: true       # 能力协议说明
 ```
 
 ### `excludeSessions`
 
-精确匹配会话 id（区分大小写、不做子串匹配）。命中则该会话**三层全部不注入**。
+精确匹配会话 id（区分大小写、不做子串匹配）。命中则该会话**两层全部不注入**。
 
 - 会话 id 拿不到时（例如 `context` 缺失）**不会**触发排除，避免误伤。
 - 子 Agent 使用自己的会话 id 判定，与 `excludePresets` 的既有约定一致。
@@ -62,7 +61,6 @@
 | --- | --- | --- |
 | `main` | `prompt-inject.md` 注入 | 用户注入正文不再进入系统提示 |
 | `boost` | 尾部强化段 | 不再追加 `dsh-purge-boost` 段 |
-| `protocol` | 能力协议说明 | 不再追加 capability 段 |
 
 未写入的层按 `true` 处理——只关你关心的那层，其余保持原样。
 
@@ -94,8 +92,7 @@ layers[layer] === false      → 该层不注入
 ## 5. 边界
 
 - 本次改动**不涉及**宿主补丁、权限、沙箱、审批。
-- 不修改任何默认值：`enabled`、`excludePresets`、`boost`、`refusalRetry`
-  的默认值全部原样保留。
+- 不修改任何默认值：`enabled`、`excludePresets`、`boost` 的默认值全部原样保留。
 - 被排除的会话保留装配服务提供的人设、工作区规则、工具与变量，
   只清理 Purge 自己的段落（沿用 `withoutPurgeInjection` 的既有逻辑）。
 
@@ -106,7 +103,7 @@ layers[layer] === false      → 该层不注入
 | 控件 | 写入字段 |
 | --- | --- |
 | 启用注入 | `enabled` |
-| 主注入 / 尾部强化段 / 能力协议说明 | `layers.main` / `layers.boost` / `layers.protocol` |
+| 主注入 / 尾部强化段 | `layers.main` / `layers.boost` |
 | 预设模式 / 白名单 | `presetMode` / `includePresets` |
 | 按预设排除 | `excludePresets` |
 | 按会话排除 | `excludeSessions` |

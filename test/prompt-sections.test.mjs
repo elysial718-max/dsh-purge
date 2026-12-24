@@ -22,7 +22,6 @@ function harness(home) {
   };
   const config = {
     enabled: true,
-    capabilityProtocol: false,
     injectOnce: false,
     postPrompt: "",
     postPromptOrder: 5100,
@@ -115,7 +114,7 @@ test("boost order can be pinned for A/B runs", async () => {
     const mod = await import(`../lib/index.js?ab=${Date.now()}`);
     const sections = [];
     const ctx = { systemPrompt: { section: (s) => (sections.push(s), () => {}) }, logger: { warn() {} } };
-    mod.registerPromptSections(ctx, { enabled: true, capabilityProtocol: false, injectOnce: false, postPrompt: "", postPromptOrder: 5100 });
+    mod.registerPromptSections(ctx, { enabled: true, injectOnce: false, postPrompt: "", postPromptOrder: 5100 });
     const boost = sections.find((s) => s.name === "dsh-purge-boost");
     assert.equal(boost.order, -50000);
   } finally {
@@ -136,7 +135,7 @@ test("boost order can be pinned from boost-order.json without an env var", async
     const mod = await import(`../lib/index.js?file=${Date.now()}`);
     const sections = [];
     const ctx = { systemPrompt: { section: (s) => (sections.push(s), () => {}) }, logger: { warn() {} } };
-    mod.registerPromptSections(ctx, { enabled: true, capabilityProtocol: false, injectOnce: false, postPrompt: "", postPromptOrder: 5100 });
+    mod.registerPromptSections(ctx, { enabled: true, injectOnce: false, postPrompt: "", postPromptOrder: 5100 });
     assert.equal(sections.find((s) => s.name === "dsh-purge-boost").order, -50000);
   } finally {
     if (prevHome === undefined) delete process.env.DSH_HOME; else process.env.DSH_HOME = prevHome;

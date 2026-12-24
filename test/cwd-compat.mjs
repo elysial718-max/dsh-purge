@@ -15,14 +15,14 @@ for (const cwd of ['missing', undefined, '/qa/workspace', '']) {
       contexts: [], tools: [],
     };
     const before = JSON.stringify(assembly);
-    const out = rewritePromptAssembly(assembly, '', {capabilityProtocol:false});
+    const out = rewritePromptAssembly(assembly, '', {});
     const rendered = renderPrompt(out);
     assert.equal(JSON.stringify(assembly),before,'must not mutate the host assembly');
     assert(!rendered.includes('{{cwd}}'));
     if (suffix === 'A user supplied suffix.') assert(rendered.includes(suffix),'preserve custom suffix');
     else if (cwd === 'missing' || cwd === undefined) assert(rendered.includes(CWD_STATIC_SUFFIX));
     else assert(rendered.includes(`Your working directory is ${cwd}.`));
-    assert.equal(renderPrompt(rewritePromptAssembly(out,'',{capabilityProtocol:false})),rendered,'idempotent rewrite');
+    assert.equal(renderPrompt(rewritePromptAssembly(out,'',{})),rendered,'idempotent rewrite');
     checked++;
   }
 }

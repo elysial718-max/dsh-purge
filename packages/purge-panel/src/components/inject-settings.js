@@ -3,7 +3,7 @@ import { useT } from "../shared/locale.js";
 import { apiJson } from "../api/client.js";
 import { noticeNode } from "./primitives.js";
 
-const LAYERS = ["main", "boost", "protocol"];
+const LAYERS = ["main", "boost"];
 
 // 逗号或换行分隔的文本 -> 字符串数组
 function parseList(text) {
@@ -32,9 +32,8 @@ function applyConfig(cfg, setters) {
       ? {
           main: cfg.layers.main !== false,
           boost: cfg.layers.boost !== false,
-          protocol: cfg.layers.protocol !== false,
         }
-      : { main: true, boost: true, protocol: true },
+      : { main: true, boost: true },
   );
   setters.lastSavedSessions.current = sessions;
 }
@@ -56,7 +55,6 @@ export function InjectSettings() {
   const [layers, setLayers] = useState({
     main: true,
     boost: true,
-    protocol: true,
   });
   const [layered, setLayered] = useState(false);
   const [attempt, setAttempt] = useState(0);
