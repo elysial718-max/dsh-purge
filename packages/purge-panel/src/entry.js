@@ -84,7 +84,7 @@ function NoticePage() {
     {
       inline: true,
       repo: __COMMUNITY__
-        ? "https://github.com/kingcharleslzy-ai/dsh-purge"
+        ? "https://github.com/elysial718-max/dsh-purge"
         : undefined,
     },
     h(PurgePage),
@@ -108,7 +108,7 @@ export function PanelOverlays({ runtime, namespace } = {}) {
       ? null
       : h(WelcomeNotice, {
           repo: __COMMUNITY__
-            ? "https://github.com/kingcharleslzy-ai/dsh-purge"
+            ? "https://github.com/elysial718-max/dsh-purge"
             : undefined,
         }),
     h(EnvAdaptSendGate, { runtime }),

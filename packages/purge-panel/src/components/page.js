@@ -2,6 +2,7 @@
 // drawer: same components, but laid out like a DSH settings page (host font,
 // host tokens, one column, explanations in "?" tips instead of paragraphs).
 import { h, useState, useCallback } from "../shared/react.js";
+import { CONTENT_ONLY } from "../shared/content-only.js";
 import { PURGE_CSS, NATIVE_CSS, PAGE_CSS } from "../styles/index.js";
 import {
   compatibilityLevelText,
@@ -33,7 +34,7 @@ const tabsFor = (t) => [
   ["skills", t("page.tab.skills"), t("page.description.skills")],
   ["drill", t("page.tab.drill"), t("page.description.drill")],
   ["more", t("page.tab.more"), t("page.description.more")],
-];
+].filter(([id]) => !CONTENT_ONLY || (id !== "presets" && id !== "drill"));
 
 function PurgeGlyph({ size = 18 } = {}) {
   return h(
@@ -54,6 +55,27 @@ function PurgeGlyph({ size = 18 } = {}) {
 
 export function StatusStrip({ info }) {
   const t = useT();
+  if (CONTENT_ONLY) {
+    return h(
+      "div",
+      { className: "dshpp-strip" },
+      h(
+        "span",
+        { className: "dshpp-strip-item" },
+        h("i", { className: "dshpp-dot is-ok" }),
+        h("b", null, t("content.mode")),
+      ),
+      info?.versions
+        ? h(VersionSummary, { info })
+        : info?.plugin_version &&
+            h(
+              "span",
+              { className: "dshpp-strip-item" },
+              t("overview.loaded"),
+              h("b", null, info.plugin_version),
+            ),
+    );
+  }
   const evidence = patchEvidence(info);
   const counts =
     evidence.kind === "detail" ? patchGroupCounts(evidence.rows) : null;
@@ -128,6 +150,7 @@ export function StatusStrip({ info }) {
 /** 磁盘归档与进程入口分别呈现；不能从磁盘写入推断运行时已加载。 */
 export function LiangshenNotice({ info }) {
   const t = useT();
+  if (CONTENT_ONLY) return null;
   const result = info?.liangshen_prompt;
   if (!result?.files?.length) return null;
   const labels = {
@@ -163,6 +186,7 @@ export function LiangshenNotice({ info }) {
 
 export function LayoutNotice({ info }) {
   const t = useT();
+  if (CONTENT_ONLY) return null;
   if (
     !info ||
     (!info.asar_still_sealed && !info.host_layout && !info.asar_handoff)
@@ -413,6 +437,7 @@ export function PurgePage() {
         }),
         info?.ok &&
           !limited &&
+          !CONTENT_ONLY &&
           !info?.runtime_only &&
           h(StatusExtras, {
             key: "diagnostics-" + info.draft_namespace,
@@ -430,6 +455,7 @@ export function PurgePage() {
           }),
       ),
       !limited &&
+        !CONTENT_ONLY &&
         visited.presets &&
         h(
           "div",

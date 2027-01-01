@@ -12,12 +12,16 @@ import { installPreset, presetStatus } from "../lib/presets.js";
 import { readBoost, writeBoost } from "../lib/boost.js";
 import { readThinkingEffort, readTuning, writeThinkingEffort, writeTuning } from "../lib/tuning.js";
 import { createProbe, readProbe } from "../lib/probe.js";
+import { CONTENT_ONLY_BLOCKED } from "../lib/content-only.js";
 const rawArgs = process.argv.slice(2);
-// 原版 CLI 的全部动作（apply/revert/uninstall/edit/status）原样保留，
-// purge-community 只做转发，避免两套实现漂移。
-const LEGACY = { apply: "--apply", revert: "--revert", uninstall: "--uninstall", edit: "--edit", "legacy-status": "--status" };
+// [content-only edition] Host-patch actions (apply / revert / uninstall) are removed.
+const LEGACY = { edit: "--edit", "legacy-status": "--status" };
 const [op = "status", argument, argument2] = rawArgs,
   home = process.env.DSH_HOME || findDshHome();
+if (["apply", "revert", "uninstall"].includes(op)) {
+  console.error(CONTENT_ONLY_BLOCKED);
+  process.exit(1);
+}
 // Resolve the running/explicit installation, not another machine-wide Desktop.
 const aiBase = currentHost();
 // 懒构造：status / diagnose / selfcheck 不该因为 profile 目录暂时不可用就直接崩。
@@ -31,7 +35,9 @@ if (LEGACY[op]) {
   process.exitCode = run.status === null ? 1 : run.status;
 } else try {
   let result;
-  if (op === "audit") {
+  if (["reanchor", "patches", "host-status"].includes(op)) {
+    throw Error(CONTENT_ONLY_BLOCKED + " 命令 " + op + " 不可用。");
+  } else if (op === "audit") {
     const n = rawArgs.includes("--limit") ? Number(rawArgs[rawArgs.indexOf("--limit") + 1]) : 20;
     result = { ok: true, entries: readAudit({ limit: Number.isFinite(n) ? n : 20, home }) };
   } else if (op === "reanchor") {
@@ -306,35 +312,22 @@ if (LEGACY[op]) {
     process.exitCode = report.state === "broken" ? 1 : 0;
     if (rawArgs.includes("--json")) result = report;
     else {
-      const notApplicable = report.patch.not_applicable || 0;
-      const naNote = notApplicable ? `（另 ${notApplicable} 条明确不适用、已关闭或无需迁移）` : "";
-      const missingNote = report.patch.missing_file ? ` · 目标缺失 ${report.patch.missing_file} 条（详见诊断）` : "";
       const lines = [
-        `Purge 破甲自检 · ${report.host || "(未定位宿主)"}`,
-        `  DSH ${report.host_version} · ${report.level} · 宿主补丁 ${report.patch.applied}/${report.patch.total}${naNote}${missingNote}`,
+        "Purge 内容层自检（宿主补丁已移除）",
+        `  DSH_HOME ${home} · 宿主补丁 0（内容层版不写入宿主）`,
         "",
       ];
-      if (report.apply_blocked) lines.push("本次自检只读。" + report.apply_blocked);
       if (report.support_note) lines.push(report.support_note);
       for (const layer of report.layers) {
-        const mark = ["pending", "inferred", "unknown"].includes(layer.state) ? "⏳" : layer.ok ? "✓" : "✗";
-        const tail = layer.note
-          || (layer.broken.length ? JSON.stringify(layer.broken) : "")
-          || (layer.pending && layer.pending.length ? `待应用 #${layer.pending.join("/#")}` : "");
+        const mark = layer.ok ? "✓" : "✗";
+        const tail = layer.note || (layer.broken.length ? JSON.stringify(layer.broken) : "");
         lines.push(`  ${mark} ${layer.title}  ${layer.applied}/${layer.required ?? layer.total}${tail ? "  " + tail : ""}`);
-        for (const file of layer.patch_evidence?.[71]?.files || [])
-          lines.push(`    #71 ${file.status}  ${file.path}`);
       }
-      const pendingCount = (report.summary && report.summary.pending && report.summary.pending.patches) || 0;
       lines.push(
         "",
-        report.state === "pending"
-          ? `结论：有 ${pendingCount} 条补丁待应用 —— 点一次「应用」，然后退出重开 DSH 即可。`
-          : report.state === "broken"
-            ? "结论：有层真的没生效（✗），见上面。"
-            : ["unknown", "inferred"].includes(report.state)
-              ? "结论：未发现已确认故障，但存在推导值或未确认项，见逐层说明。"
-              : "结论：所有层都在位。",
+        report.state === "broken"
+          ? "结论：内容层自检未通过（✗），见上面。"
+          : "结论：内容层自检通过。宿主计划/沙箱/权限保持 DSH 官方行为。",
       );
       if (rawArgs.includes("--text")) {
         console.log(lines.join("\n"));

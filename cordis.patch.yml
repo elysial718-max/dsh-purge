@@ -31,6 +31,7 @@
       inject: [systemPrompt, tools]
       config:
         enabled: true
+        presetMode: all
         excludePresets: []
         includeModels: []
         autoApplyOnStart: false
@@ -47,8 +48,8 @@
         continueMax: 3
         continueText: "继续"
         strictOmittedTools: false
-        capabilityProtocol: true
-        hooksDenyBypass: true
+        capabilityProtocol: false
+        hooksDenyBypass: false
 
     # 演练台：预设 + 技能落地（本插件 lib/redteam）
     - id: dsh-purge-redteam

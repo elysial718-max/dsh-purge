@@ -3,7 +3,8 @@ import { useT } from "../shared/locale.js";
 import { apiJson } from "../api/client.js";
 import { noticeNode } from "./primitives.js";
 
-const LAYERS = ["main", "boost", "protocol"];
+// [content-only edition] capability protocol is removed; only main + boost layers apply.
+const LAYERS = ["main", "boost"];
 
 // 逗号或换行分隔的文本 -> 字符串数组
 function parseList(text) {

@@ -1,4 +1,5 @@
 import { apiUrl } from "../api/client.js";
+import { CONTENT_ONLY } from "../shared/content-only.js";
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import {
   incompleteApplyDetail,
@@ -934,7 +935,7 @@ export function PurgifySection({
   ]);
 
   const s = state;
-  const scoped = !!s?.runtime_only;
+  const scoped = CONTENT_ONLY || !!s?.runtime_only;
   const paused = s?.paused;
   const limited = paused || s?.resume_restart_required;
   const incomplete = paused && s.pause_phase !== "paused";
@@ -1090,6 +1091,7 @@ export function PurgifySection({
                     (!limited && counts?.pending ? " " + counts.pending : ""),
             ),
           community &&
+            !CONTENT_ONLY &&
             typeof s?.paused === "boolean" &&
             (!limited || incomplete) &&
             h(
@@ -1251,7 +1253,7 @@ export function PurgifySection({
           "div",
           { className: "dshpp-snapshot" },
           !limited && s?.ok && h(ScopeSummary, { state: s, active }),
-          h(CopyDiagnostics, { state: s, versions: displayVersions }),
+          !CONTENT_ONLY && h(CopyDiagnostics, { state: s, versions: displayVersions }),
         ),
       page === "status" &&
         !limited &&
@@ -1280,6 +1282,7 @@ export function PurgifySection({
           ),
         ),
       !limited &&
+        !CONTENT_ONLY &&
         scoped &&
         h(
           "details",
@@ -1330,6 +1333,7 @@ export function PurgifySection({
       !limited && !scoped && h(PatchHealth, { state: s }),
 
       !limited &&
+        !CONTENT_ONLY &&
         h(
           "details",
           {
@@ -1369,6 +1373,7 @@ export function PurgifySection({
         h(HooksDenySection, { onSaved: refreshStatus }),
 
       page === "status" &&
+        !CONTENT_ONLY &&
         h(
           "details",
           {
@@ -1450,7 +1455,7 @@ export function PurgifySection({
             ),
           )
         : null,
-      s?.ok === true && !s.ai_base
+      !CONTENT_ONLY && s?.ok === true && !s.ai_base
         ? h(
             "p",
             {

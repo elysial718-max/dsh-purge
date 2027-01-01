@@ -6,6 +6,7 @@ import { manualApplyProfileError } from "../lib/manual-apply-profile.js";
 import * as core from "../lib/core.js";
 import { applySelectedHost, markPatchesApplied } from "../lib/reapply.js";
 import * as rules from "../lib/rules.js";
+import { CONTENT_ONLY_BLOCKED } from "../lib/content-only.js";
 
 import { pathToFileURL } from "node:url";
 import { realpathSync } from "node:fs";
@@ -64,6 +65,12 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
     return;
   }
 
+  // [content-only edition] Legacy host-patch actions are hard-blocked.
+  if (["--apply", "--revert", "--uninstall"].includes(mode)) {
+    console.error(CONTENT_ONLY_BLOCKED);
+    process.exitCode = 1;
+    return;
+  }
   const state = await hostCore.gatherState();
   console.log(printStatus(state));
   console.log("");

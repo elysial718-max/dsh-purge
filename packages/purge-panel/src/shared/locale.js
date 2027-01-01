@@ -100,6 +100,8 @@ const panelZh = {
   "overview.issues": "部分异常",
   "overview.issuesHint": "请先查看异常原因，再决定是否重新应用。",
   "overview.working": "正在处理宿主文件",
+  "overview.contentOnly": "内容层模式（无宿主补丁）",
+  "content.mode": "内容层模式 · 宿主补丁已移除",
   "overview.scoped": "预设白名单模式",
   "overview.sealed": "宿主仍从归档启动",
   "overview.missing": "未定位宿主",
@@ -864,7 +866,7 @@ export const zh = {
   "tolerance.nativeOff":
     "DSH 已设为 Off，插件没有可还原的档位。请在 DSH 中调整。",
   "tolerance.retry": "拒答自动重试",
-  "tolerance.retryScoped": "默认关闭。开启时只对当前白名单中勾选的预设生效。",
+  "tolerance.retryScoped": "默认关闭。开启后对所有会话生效（内容层运行时，不修改宿主或权限）。",
   "tolerance.retryDesc": "默认关闭。开启后，判为拒答的回复可能再次请求模型。",
   "tolerance.retryHint":
     "从下一回合生效。额外请求会增加等待时间和用量。已识别的客服文案和引文直接保留。此开关不改变推理档。",
@@ -1336,6 +1338,8 @@ const panelEn = {
   "overview.issues": "Needs attention",
   "overview.issuesHint": "Review the issues below before applying again.",
   "overview.working": "Host operation in progress",
+  "overview.contentOnly": "Content-layer mode (no host patches)",
+  "content.mode": "Content-only mode · host patches removed",
   "overview.scoped": "Preset allowlist",
   "overview.sealed": "Host archive still active",
   "overview.missing": "Host not located",
@@ -2181,7 +2185,7 @@ export const en = {
     "DSH already defaults to Off. There is no previous level to restore. Change it in DSH.",
   "tolerance.retry": "Refusal retry",
   "tolerance.retryScoped":
-    "Off by default. Applies only to the presets selected in this allowlist.",
+    "Off by default. Applies to all sessions when enabled (content-layer runtime only; no host or permission changes).",
   "tolerance.retryDesc":
     "Off by default. When enabled, a reply classified as a refusal may trigger another request.",
   "tolerance.retryHint":

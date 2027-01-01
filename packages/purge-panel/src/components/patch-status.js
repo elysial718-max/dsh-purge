@@ -6,6 +6,7 @@ import {
 // UI derived from YuJunZhiXue/dsh-purge 1.1.71 (MIT). See LICENSE.
 import { h, react, useEffect, useState } from "../shared/react.js";
 import { diagnosticText, useT } from "../shared/locale.js";
+import { CONTENT_ONLY } from "../shared/content-only.js";
 import { Pill, HelpTip } from "./primitives.js";
 import { apiJson, hostText } from "../api/client.js";
 
@@ -233,6 +234,7 @@ export function plainWebLayout(info) {
 export function statusConclusion(state, counts) {
   if (!state) return "scanning";
   if (!state.ok) return "unknown";
+  if (CONTENT_ONLY) return state.enabled === false ? "disabled" : "contentOnly";
   if (state.pause_error || (state.paused && state.pause_phase !== "paused"))
     return "incomplete";
   if (state.paused) return state.pause_restart_required ? "restart" : "paused";
@@ -292,7 +294,7 @@ export function StatusHeadline({ state, counts }) {
   const status = statusConclusion(state, counts);
   const tone = ["issues", "incomplete", "missing"].includes(status)
     ? "bad"
-    : status === "running"
+    : ["running", "contentOnly"].includes(status)
       ? "ok"
       : ["restart", "pending", "sealed", "unknown", "written"].includes(status)
         ? "warn"
