@@ -1,6 +1,6 @@
 # dsh-purge Community · 内容层魔改版（elysial718-max fork）
 
-**当前版本 1.9.15** · 适配 DSH Desktop 0.4.0-rc.2（基于上游 1.9.13 运行时层）
+**当前版本 1.9.16** · 适配 DSH Desktop 0.4.0-rc.2（基于上游 1.9.13 运行时层）
 
 本仓库是 `elysial718-max/dsh-purge` 的自维护分支。和上游最大的区别只有一条：**没有宿主补丁**。
 
@@ -21,13 +21,13 @@
 
 ## 安装 / 更新
 
-本仓库 Release 资产：`dsh-purge-community-1.9.15.tgz`、`dsh-purge-community.tgz`、`SHA256SUMS.txt`。
+本仓库 Release 资产：`dsh-purge-community-1.9.16.tgz`、`dsh-purge-community.tgz`、`SHA256SUMS.txt`。
 
 首次安装或从旧版切换（用运行中的 DSH 自带 CLI）：
 
 ```powershell
 $env:DSH_HOME = 'F:\AI\DSH\home'
-& 'F:\AI\DSH\app\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add 'https://github.com/elysial718-max/dsh-purge/releases/download/v1.9.15/dsh-purge-community-1.9.15.tgz'
+& 'F:\AI\DSH\app\resources\runtime\cli\bin\dsh.cmd' plugin --profile desktop add 'https://github.com/elysial718-max/dsh-purge/releases/download/v1.9.16/dsh-purge-community-1.9.16.tgz'
 ```
 
 之后在 Purge 面板检查社区版更新并安装，或重复上面的 CLI 命令；安装后需要完整退出并重开 DSH。

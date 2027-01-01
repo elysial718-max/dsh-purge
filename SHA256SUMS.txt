@@ -1,2 +1,2 @@
-0707d1e6eff584fc62fdba7434c36e6935555bebdd37bdc071820eec401b8b98  dsh-purge-community-1.9.15.tgz
-0707d1e6eff584fc62fdba7434c36e6935555bebdd37bdc071820eec401b8b98  dsh-purge-community.tgz
+8ae2aff5ee5164cd9cce8cc9c2387adef3ac1a480cddcc43ddeeaab5dfa88dbb  dsh-purge-community-1.9.16.tgz
+8ae2aff5ee5164cd9cce8cc9c2387adef3ac1a480cddcc43ddeeaab5dfa88dbb  dsh-purge-community.tgz
