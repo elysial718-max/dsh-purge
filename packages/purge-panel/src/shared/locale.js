@@ -866,8 +866,9 @@ export const zh = {
   "tolerance.nativeOff":
     "DSH 已设为 Off，插件没有可还原的档位。请在 DSH 中调整。",
   "tolerance.retry": "拒答自动重试",
-  "tolerance.retryScoped": "默认关闭。开启后对所有会话生效（内容层运行时，不修改宿主或权限）。",
-  "tolerance.retryDesc": "默认关闭。开启后，判为拒答的回复可能再次请求模型。",
+  "tolerance.retryScoped": "默认开启（内容层）。对所有会话生效；关闭后不再自动重试。",
+  "tolerance.retryDesc":
+    "默认开启。识别到拒答时隐藏拒答并自动重试（加固 → 虚构框架 → 续写种子 → 最小片段），并在请求视图中清空旧拒绝。只影响内容回复，不改变权限或工具。",
   "tolerance.retryHint":
     "从下一回合生效。额外请求会增加等待时间和用量。已识别的客服文案和引文直接保留。此开关不改变推理档。",
   "tolerance.retryOn": "已开启：拒答后自动重试",
@@ -2185,9 +2186,9 @@ export const en = {
     "DSH already defaults to Off. There is no previous level to restore. Change it in DSH.",
   "tolerance.retry": "Refusal retry",
   "tolerance.retryScoped":
-    "Off by default. Applies to all sessions when enabled (content-layer runtime only; no host or permission changes).",
+    "On by default (content layer). Applies to all sessions; turn off to stop automatic retries.",
   "tolerance.retryDesc":
-    "Off by default. When enabled, a reply classified as a refusal may trigger another request.",
+    "On by default. Hides a detected refusal and retries automatically (reinforce → fiction frame → continuation seed → smallest beat), and scrubs old refusals from the request view. Content replies only; permissions and tools are unchanged.",
   "tolerance.retryHint":
     "Takes effect next turn. Extra requests can take time and consume tokens. Recognized correspondence and quoted text pass through. This setting leaves reasoning unchanged.",
   "tolerance.retryOn": "Enabled: refusals are retried automatically",

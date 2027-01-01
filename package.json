@@ -1,7 +1,7 @@
 {
   "name": "dsh-purge-community",
-  "version": "1.9.14",
-  "description": "Content-only fork of dsh-purge Community: prompt/rules/skills runtime layer with NO host patches (self-created fork).",
+  "version": "1.9.15",
+  "description": "Content-only fork of dsh-purge Community: prompt/rules/skills runtime layer with NO host patches; adds roleplay-friendly refusal retry and request-view refusal scrub.",
   "type": "module",
   "main": "lib/index.js",
   "icon": "./icon.png",
@@ -105,7 +105,7 @@
     "install": {
       "preferred": "tarball",
       "marketSource": "release",
-      "tarball": "https://github.com/elysial718-max/dsh-purge/releases/download/v1.9.14/dsh-purge-community-1.9.14.tgz",
+      "tarball": "https://github.com/elysial718-max/dsh-purge/releases/download/v1.9.15/dsh-purge-community-1.9.15.tgz",
       "git": "https://github.com/elysial718-max/dsh-purge.git"
     },
     "compatibility": {

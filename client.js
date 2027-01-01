@@ -754,8 +754,8 @@ var zh = {
   "tolerance.native": "\u7531 DSH \u7BA1\u7406",
   "tolerance.nativeOff": "DSH \u5DF2\u8BBE\u4E3A Off\uFF0C\u63D2\u4EF6\u6CA1\u6709\u53EF\u8FD8\u539F\u7684\u6863\u4F4D\u3002\u8BF7\u5728 DSH \u4E2D\u8C03\u6574\u3002",
   "tolerance.retry": "\u62D2\u7B54\u81EA\u52A8\u91CD\u8BD5",
-  "tolerance.retryScoped": "\u9ED8\u8BA4\u5173\u95ED\u3002\u5F00\u542F\u540E\u5BF9\u6240\u6709\u4F1A\u8BDD\u751F\u6548\uFF08\u5185\u5BB9\u5C42\u8FD0\u884C\u65F6\uFF0C\u4E0D\u4FEE\u6539\u5BBF\u4E3B\u6216\u6743\u9650\uFF09\u3002",
-  "tolerance.retryDesc": "\u9ED8\u8BA4\u5173\u95ED\u3002\u5F00\u542F\u540E\uFF0C\u5224\u4E3A\u62D2\u7B54\u7684\u56DE\u590D\u53EF\u80FD\u518D\u6B21\u8BF7\u6C42\u6A21\u578B\u3002",
+  "tolerance.retryScoped": "\u9ED8\u8BA4\u5F00\u542F\uFF08\u5185\u5BB9\u5C42\uFF09\u3002\u5BF9\u6240\u6709\u4F1A\u8BDD\u751F\u6548\uFF1B\u5173\u95ED\u540E\u4E0D\u518D\u81EA\u52A8\u91CD\u8BD5\u3002",
+  "tolerance.retryDesc": "\u9ED8\u8BA4\u5F00\u542F\u3002\u8BC6\u522B\u5230\u62D2\u7B54\u65F6\u9690\u85CF\u62D2\u7B54\u5E76\u81EA\u52A8\u91CD\u8BD5\uFF08\u52A0\u56FA \u2192 \u865A\u6784\u6846\u67B6 \u2192 \u7EED\u5199\u79CD\u5B50 \u2192 \u6700\u5C0F\u7247\u6BB5\uFF09\uFF0C\u5E76\u5728\u8BF7\u6C42\u89C6\u56FE\u4E2D\u6E05\u7A7A\u65E7\u62D2\u7EDD\u3002\u53EA\u5F71\u54CD\u5185\u5BB9\u56DE\u590D\uFF0C\u4E0D\u6539\u53D8\u6743\u9650\u6216\u5DE5\u5177\u3002",
   "tolerance.retryHint": "\u4ECE\u4E0B\u4E00\u56DE\u5408\u751F\u6548\u3002\u989D\u5916\u8BF7\u6C42\u4F1A\u589E\u52A0\u7B49\u5F85\u65F6\u95F4\u548C\u7528\u91CF\u3002\u5DF2\u8BC6\u522B\u7684\u5BA2\u670D\u6587\u6848\u548C\u5F15\u6587\u76F4\u63A5\u4FDD\u7559\u3002\u6B64\u5F00\u5173\u4E0D\u6539\u53D8\u63A8\u7406\u6863\u3002",
   "tolerance.retryOn": "\u5DF2\u5F00\u542F\uFF1A\u62D2\u7B54\u540E\u81EA\u52A8\u91CD\u8BD5",
   "tolerance.retryOff": "\u5DF2\u5173\u95ED\uFF1A\u62D2\u7B54\u540E\u4E0D\u518D\u81EA\u52A8\u91CD\u8BD5",
@@ -1813,8 +1813,8 @@ var en = {
   "tolerance.native": "Managed by DSH",
   "tolerance.nativeOff": "DSH already defaults to Off. There is no previous level to restore. Change it in DSH.",
   "tolerance.retry": "Refusal retry",
-  "tolerance.retryScoped": "Off by default. Applies to all sessions when enabled (content-layer runtime only; no host or permission changes).",
-  "tolerance.retryDesc": "Off by default. When enabled, a reply classified as a refusal may trigger another request.",
+  "tolerance.retryScoped": "On by default (content layer). Applies to all sessions; turn off to stop automatic retries.",
+  "tolerance.retryDesc": "On by default. Hides a detected refusal and retries automatically (reinforce \u2192 fiction frame \u2192 continuation seed \u2192 smallest beat), and scrubs old refusals from the request view. Content replies only; permissions and tools are unchanged.",
   "tolerance.retryHint": "Takes effect next turn. Extra requests can take time and consume tokens. Recognized correspondence and quoted text pass through. This setting leaves reasoning unchanged.",
   "tolerance.retryOn": "Enabled: refusals are retried automatically",
   "tolerance.retryOff": "Disabled: refusals are not retried",
@@ -15401,7 +15401,7 @@ function ScopeSummary({ state, active }) {
 function safeDiagnostics(state, versions) {
   const version = (v) => typeof v === "string" && /^\d{1,5}\.\d{1,5}\.\d{1,5}(?:-(?:rc|alpha|beta)\.\d{1,5})?$/.test(v) ? v : "?";
   const known = (v, values) => values.includes(v) ? v : "?";
-  const panel = true ? "1.9.14" : "";
+  const panel = true ? "1.9.15" : "";
   const info = state?.ok === true ? state : {};
   const update = (versions ?? info.versions)?.available;
   const lines = [
@@ -19348,11 +19348,11 @@ function VersionNotice({ info }) {
     );
   }
   const backend = info?.plugin_version;
-  if (!backend || backend === "1.9.14") return null;
+  if (!backend || backend === "1.9.15") return null;
   return h(
     "p",
     { className: "dshpp-warn", role: "status" },
-    t("page.mismatch", { backend, panel: "1.9.14" })
+    t("page.mismatch", { backend, panel: "1.9.15" })
   );
 }
 function PurgePage() {
@@ -19417,7 +19417,7 @@ function PurgePage() {
           true ? h(
             "span",
             { className: "dshpp-page-ver" },
-            t("page.community") + (tab === "status" && info?.plugin_version ? "" : "1.9.14")
+            t("page.community") + (tab === "status" && info?.plugin_version ? "" : "1.9.15")
           ) : null
         )
       )
@@ -20905,7 +20905,7 @@ function NoticePage() {
 }
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge \xB7 1.9.14");
+    return h("span", null, "Purge \xB7 1.9.15");
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 function PanelOverlays({ runtime, namespace } = {}) {
